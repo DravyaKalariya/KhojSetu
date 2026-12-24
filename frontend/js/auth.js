@@ -91,7 +91,7 @@ document.addEventListener("DOMContentLoaded", function () {
       submitBtn.textContent = "Creating Account...";
 
       try {
-        await apiRequest("/api/auth/register", {
+        var res = await apiRequest("/api/auth/register", {
           method: "POST",
           body: JSON.stringify({
             name: name,
@@ -103,10 +103,10 @@ document.addEventListener("DOMContentLoaded", function () {
           })
         });
 
-        showToast("Account created! Redirecting to dashboard...", "success");
+        showToast(res.message || "Account created successfully! Please log in.", "success");
         setTimeout(function () {
-          window.location.href = "dashboard.html";
-        }, 500);
+          window.location.href = "index.html";
+        }, 900);
       } catch (error) {
         showToast(error.message, "error");
         submitBtn.disabled = false;

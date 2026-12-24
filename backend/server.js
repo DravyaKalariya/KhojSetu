@@ -4,6 +4,7 @@
 
 const path = require("path");
 const express = require("express");
+const cors = require("cors");
 const session = require("express-session");
 require("dotenv").config();
 
@@ -18,28 +19,30 @@ const app = express();
 const PORT = Number(process.env.PORT) || 5000;
 const isProduction = process.env.NODE_ENV === "production";
 
-// 1. CORS Middleware so VS Code Live Server (port 5500) can send session cookies
+// 1. CORS Middleware (explicit origins + credentials: true; never use '*' with credentials)
 const allowedOrigins = [
   process.env.FRONTEND_ORIGIN || "http://127.0.0.1:5500",
   "http://localhost:5500",
   "http://127.0.0.1:5500",
-  "http://localhost:" + PORT
+  "http://localhost:" + PORT,
+  "http://127.0.0.1:" + PORT
 ];
 
-app.use(function (req, res, next) {
-  const origin = req.headers.origin;
-  if (origin && allowedOrigins.indexOf(origin) !== -1) {
-    res.setHeader("Access-Control-Allow-Origin", origin);
-  }
-  res.setHeader("Access-Control-Allow-Credentials", "true");
-  res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-
-  if (req.method === "OPTIONS") {
-    return res.sendStatus(204);
-  }
-  next();
-});
+app.use(
+  cors({
+    origin: function (origin, callback) {
+      // Allow requests with no origin (like same-origin, curl, or Postman) or listed dev origins
+      if (!origin || allowedOrigins.indexOf(origin) !== -1) {
+        callback(null, true);
+      } else {
+        callback(new Error("CORS policy blocked origin: " + origin));
+      }
+    },
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type"]
+  })
+);
 
 // 2. Parse JSON & URL-encoded request bodies
 app.use(express.json());

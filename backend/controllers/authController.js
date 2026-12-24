@@ -35,39 +35,34 @@ async function register(req, res) {
       return res.status(400).json({ error: "Passwords do not match." });
     }
 
-    // Check if Student ID or Email already exists
-    const [existing] = await pool.query(
-      "SELECT id FROM students WHERE student_id = ? OR email = ?",
-      [studentId, email]
+    // Check duplicate Student ID and Email separately for clear user feedback
+    const [existingStudentId] = await pool.query(
+      "SELECT id FROM students WHERE student_id = ?",
+      [studentId]
     );
+    if (existingStudentId.length > 0) {
+      return res.status(409).json({ error: "This student ID is already registered." });
+    }
 
-    if (existing.length > 0) {
-      return res.status(409).json({ error: "Student ID or Email is already registered." });
+    const [existingEmail] = await pool.query(
+      "SELECT id FROM students WHERE email = ?",
+      [email]
+    );
+    if (existingEmail.length > 0) {
+      return res.status(409).json({ error: "This email is already registered." });
     }
 
     // Hash password securely with bcrypt (10 salt rounds)
     const passwordHash = await bcrypt.hash(password, 10);
 
     // Always assign role 'student' on public registration (never allow self-assigning 'admin')
-    const [result] = await pool.query(
+    await pool.query(
       "INSERT INTO students (name, student_id, email, phone, password_hash, role) VALUES (?, ?, ?, ?, ?, 'student')",
       [name, studentId, email, phone, passwordHash]
     );
 
-    const userSessionData = {
-      id: result.insertId,
-      name: name,
-      student_id: studentId,
-      email: email,
-      phone: phone,
-      role: "student"
-    };
-
-    req.session.user = userSessionData;
-
     res.status(201).json({
-      message: "Registration successful.",
-      user: userSessionData
+      message: "Account created successfully! Please log in."
     });
   } catch (error) {
     console.error("Register error:", error.message);

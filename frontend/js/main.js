@@ -2,9 +2,10 @@
 // frontend/js/main.js - Shared API helper, Auth Guard, Theme, Toasts & Dashboard
 // ============================================================================
 
-// Automatically point to Express backend on port 5000 when opened via Live Server
+// Match the current hostname (localhost or 127.0.0.1) so session cookies stay same-site
+var API_HOST = window.location.hostname || "localhost";
 var API_BASE_URL =
-  window.location.port === "5000" ? "" : "http://localhost:5000";
+  window.location.port === "5000" ? "" : "http://" + API_HOST + ":5000";
 
 var ITEM_CATEGORIES = [
   "Electronics",
@@ -18,7 +19,7 @@ var ITEM_CATEGORIES = [
   "Others"
 ];
 
-// Reusable fetch wrapper that sends session cookies and parses JSON errors
+// Reusable fetch wrapper that sends session cookies and handles network + JSON errors
 async function apiRequest(endpoint, options) {
   var config = options || {};
   config.credentials = "include";
@@ -32,7 +33,15 @@ async function apiRequest(endpoint, options) {
     config.headers["Content-Type"] = "application/json";
   }
 
-  var response = await fetch(API_BASE_URL + endpoint, config);
+  var response;
+  try {
+    response = await fetch(API_BASE_URL + endpoint, config);
+  } catch (networkError) {
+    // Log technical error for developers, show friendly message to the student
+    console.error("Network error calling " + API_BASE_URL + endpoint + ":", networkError);
+    throw new Error("Unable to connect to the server. Make sure the backend server is running.");
+  }
+
   var data = {};
   try {
     data = await response.json();
