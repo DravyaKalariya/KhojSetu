@@ -2,13 +2,14 @@
 // server.js - Main Express Application for KhojSetu
 // ============================================================================
 
+const fs = require("fs");
 const path = require("path");
 const express = require("express");
 const cors = require("cors");
 const session = require("express-session");
 require("dotenv").config();
 
-const { testDatabaseConnection } = require("./config/db");
+const { pool, testDatabaseConnection } = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
 const itemRoutes = require("./routes/itemRoutes");
 const claimRoutes = require("./routes/claimRoutes");
@@ -65,8 +66,12 @@ app.use(
   })
 );
 
-// 4. Serve uploaded item images and static frontend files
-app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+// 4. Ensure uploads directory exists and serve uploaded item images + static frontend
+const uploadsDir = path.join(__dirname, "uploads");
+if (!fs.existsSync(uploadsDir)) {
+  fs.mkdirSync(uploadsDir, { recursive: true });
+}
+app.use("/uploads", express.static(uploadsDir));
 app.use(express.static(path.join(__dirname, "..", "frontend")));
 
 // 5. Mount REST API Routes
@@ -76,9 +81,25 @@ app.use("/api/claims", claimRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/admin", adminRoutes);
 
-// 6. Health check endpoint
-app.get("/api/health", function (req, res) {
-  res.json({ ok: true, message: "KhojSetu API is running." });
+// 6. Health check endpoint (verifies server + MySQL connectivity safely)
+app.get("/api/health", async function (req, res) {
+  try {
+    await pool.query("SELECT 1");
+    res.json({
+      ok: true,
+      server: "running",
+      database: "connected",
+      message: "KhojSetu API and MySQL database are running."
+    });
+  } catch (error) {
+    console.error("Health check DB error:", error.message);
+    res.status(503).json({
+      ok: false,
+      server: "running",
+      database: "disconnected",
+      message: "Backend server is running, but MySQL connection failed."
+    });
+  }
 });
 
 // 7. Global error handler (including Multer upload errors)
@@ -90,8 +111,18 @@ app.use(function (err, req, res, next) {
   res.status(err.status || 500).json({ error: err.message || "Internal server error." });
 });
 
-// Start Server
-app.listen(PORT, function () {
+// Start Server with port-conflict error handling
+const server = app.listen(PORT, function () {
   console.log("KhojSetu server running at http://localhost:" + PORT);
   testDatabaseConnection();
+});
+
+server.on("error", function (error) {
+  if (error.code === "EADDRINUSE") {
+    console.error("Port " + PORT + " is already in use by another application.");
+    console.error("Stop the other process or change PORT in backend/.env.");
+  } else {
+    console.error("Server startup error:", error.message);
+  }
+  process.exit(1);
 });
