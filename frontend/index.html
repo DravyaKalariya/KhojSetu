@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KhojSetu — Campus Lost &amp; Found</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="index.html" class="brand">
+        <img src="assets/logo.svg" alt="KhojSetu Logo">
+        <span>KhojSetu</span>
+      </a>
+      <div class="nav-actions">
+        <a href="register.html" class="btn btn-outline btn-sm" style="color: #fff; border-color: rgba(255,255,255,0.45);">Register</a>
+        <button type="button" id="themeToggleBtn" class="theme-toggle">Dark Mode</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="hero-badge">Campus Lost &amp; Found Platform</span>
+          <h1 class="hero-title">KhojSetu</h1>
+          <p class="hero-tagline">Lost on Campus? Let's Find It.</p>
+          <p class="hero-desc">
+            A centralized campus Lost &amp; Found portal powered by Node.js, Express, and MySQL. Report missing belongings, list found items, and submit verified ownership claims.
+          </p>
+          <div class="hero-illustration">
+            <img src="assets/hero-illustration.svg" alt="Campus Lost and Found Illustration">
+          </div>
+        </div>
+
+        <div class="login-card">
+          <h2>Student &amp; Admin Login</h2>
+          <p class="subtitle">Sign in using your College Student ID or College Email.</p>
+
+          <form id="loginForm">
+            <div class="form-group">
+              <label for="identifier">Student ID or College Email</label>
+              <input type="text" id="identifier" class="form-control" placeholder="e.g. CSE2026001 or aarav@college.edu" required>
+            </div>
+
+            <div class="form-group">
+              <label for="loginPassword">Password</label>
+              <input type="password" id="loginPassword" class="form-control" placeholder="Enter your password" required>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="loginSubmitBtn" class="btn btn-primary" style="flex: 1;">Login</button>
+            </div>
+          </form>
+
+          <p style="margin-top: 1rem; font-size: 0.9rem; color: var(--text-secondary);">
+            New student? <a href="register.html" style="color: var(--green-mid); font-weight: 600; text-decoration: underline;">Create an account</a>
+          </p>
+
+          <div class="demo-note">
+            <strong>Prototype Notice:</strong> Student IDs and emails are not verified against official college records in this prototype. Passwords are securely hashed with bcrypt and stored in MySQL.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="steps-section">
+      <div class="container">
+        <h2 class="section-title">How KhojSetu Works</h2>
+        <p class="section-subtitle">Simple, transparent, and verified item recovery across campus.</p>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-number">1</div>
+            <h3>Register &amp; Report</h3>
+            <p class="section-subtitle">Create your student account and submit lost or found item details with an optional photo.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-number">2</div>
+            <h3>Search &amp; Claim</h3>
+            <p class="section-subtitle">Filter campus listings by category, location, or date and submit an ownership claim with identifying details.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-number">3</div>
+            <h3>Admin Verification</h3>
+            <p class="section-subtitle">Administrators review claim evidence, approve rightful owners, and track safe item returns.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-content">
+      <span><strong>KhojSetu</strong> — Lost on Campus? Let's Find It.</span>
+      <span>Powered by Node.js, Express &amp; MySQL &bull; Manual campus verification required.</span>
+    </div>
+  </footer>
+
+  <button type="button" id="backToTopBtn" class="back-to-top" aria-label="Back to top">&uarr;</button>
+
+  <script src="js/main.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

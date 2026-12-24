@@ -20,7 +20,9 @@
         <li><a href="found.html">Found Items</a></li>
         <li><a href="report.html" class="active">Report Item</a></li>
         <li><a href="my-reports.html">My Reports</a></li>
+        <li><a href="my-claims.html">My Claims</a></li>
         <li><a href="help.html">Help</a></li>
+        <li id="adminNavSlot" class="hidden"><a href="admin.html">Admin</a></li>
         <li><button type="button" id="logoutBtn" class="nav-btn">Logout</button></li>
       </ul>
 
@@ -34,7 +36,6 @@
   <main class="main-content">
     <div class="container">
       <div class="form-card">
-        <!-- Selectable Report Type Options -->
         <div class="type-selector">
           <button type="button" id="selectLostBtn" class="type-option active">Report Lost Item</button>
           <button type="button" id="selectFoundBtn" class="type-option">Report Found Item</button>
@@ -42,7 +43,7 @@
 
         <h1 class="section-title" id="reportFormHeading" style="margin-bottom: 0.35rem;">Report a Lost Item</h1>
         <p class="section-subtitle" style="margin-bottom: 1.5rem;">
-          Fill out the details below. A unique Report ID will be generated automatically.
+          Your student details are filled automatically from your logged-in session.
         </p>
 
         <form id="reportForm" novalidate>
@@ -68,18 +69,18 @@
             </div>
 
             <div class="form-group">
-              <label for="reporterName">Student Name *</label>
-              <input type="text" id="reporterName" class="form-control" required>
+              <label for="reporterName">Student Name</label>
+              <input type="text" id="reporterName" class="form-control" readonly>
             </div>
 
             <div class="form-group">
-              <label for="reporterId">Student ID *</label>
-              <input type="text" id="reporterId" class="form-control" required>
+              <label for="reporterId">Student ID</label>
+              <input type="text" id="reporterId" class="form-control" readonly>
             </div>
 
             <div class="form-group">
-              <label for="reporterContact">Contact Number (10 digits, masked publicly) *</label>
-              <input type="tel" id="reporterContact" class="form-control" placeholder="e.g. 9876543210" required>
+              <label for="reporterContact">Contact Number</label>
+              <input type="tel" id="reporterContact" class="form-control" readonly>
             </div>
 
             <div class="form-group hidden" id="collectionLocationGroup">
@@ -88,17 +89,17 @@
             </div>
 
             <div class="form-group full-width">
-              <label for="itemImageInput">Item Image (Optional, max 300 KB)</label>
-              <input type="file" id="itemImageInput" class="form-control" accept="image/*">
+              <label for="itemImageInput">Item Image Upload (Optional, JPG/PNG/WEBP, max 2 MB)</label>
+              <input type="file" id="itemImageInput" class="form-control" accept="image/jpeg,image/png,image/webp">
               <div id="imagePreviewBox" class="image-preview-box hidden">
                 <img id="imagePreview" src="assets/placeholder-general.svg" alt="Uploaded item preview">
-                <span class="section-subtitle">Image preview ready. If skipped, a category placeholder will be used.</span>
+                <span class="section-subtitle">Image preview ready. Stored in backend uploads folder via Multer.</span>
               </div>
             </div>
 
             <div class="form-group full-width">
-              <label for="itemDescription">Detailed Item Description *</label>
-              <textarea id="itemDescription" class="form-control" placeholder="Color, brand, stickers, or any identifying marks..." required></textarea>
+              <label for="itemDescription">Description *</label>
+              <textarea id="itemDescription" class="form-control" placeholder="Color, brand, stickers, or identifying marks..." required></textarea>
             </div>
           </div>
 
@@ -114,14 +115,12 @@
   <footer class="footer">
     <div class="container footer-content">
       <span><strong>KhojSetu</strong> — Lost on Campus? Let's Find It.</span>
-      <span>Data saved in browser Local Storage only.</span>
+      <span>Saved in MySQL &bull; Images stored securely on the server.</span>
     </div>
   </footer>
 
   <button type="button" id="backToTopBtn" class="back-to-top" aria-label="Back to top">&uarr;</button>
 
-  <script src="js/storage.js"></script>
-  <script src="js/auth.js"></script>
   <script src="js/main.js"></script>
   <script src="js/report.js"></script>
 </body>

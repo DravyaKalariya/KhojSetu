@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — KhojSetu</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="dashboard.html" class="brand">
+        <img src="assets/logo.svg" alt="KhojSetu Logo">
+        <span>KhojSetu Admin</span>
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="lost.html">Lost Items</a></li>
+        <li><a href="found.html">Found Items</a></li>
+        <li><a href="report.html">Report Item</a></li>
+        <li><a href="my-reports.html">My Reports</a></li>
+        <li><a href="my-claims.html">My Claims</a></li>
+        <li><a href="help.html">Help</a></li>
+        <li id="adminNavSlot"><a href="admin.html" class="active">Admin</a></li>
+        <li><button type="button" id="logoutBtn" class="nav-btn">Logout</button></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button type="button" id="themeToggleBtn" class="theme-toggle">Dark Mode</button>
+        <button type="button" id="hamburgerBtn" class="hamburger" aria-label="Toggle Menu">&#9776;</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Administrator Control Panel</h1>
+          <p class="section-subtitle">Manage students, review ownership claims, update item statuses, and remove inappropriate reports.</p>
+        </div>
+      </div>
+
+      <!-- Platform Statistics -->
+      <section class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-label">Registered Students</span>
+          <span class="stat-value" id="adminStatStudents">--</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Total Items</span>
+          <span class="stat-value" id="adminStatItems">--</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Pending Claims</span>
+          <span class="stat-value" id="adminStatPendingClaims">--</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Returned Items</span>
+          <span class="stat-value" id="adminStatReturned">--</span>
+        </div>
+      </section>
+
+      <!-- Admin Section Tabs -->
+      <div class="tabs-bar">
+        <button type="button" class="tab-btn active" data-tab="claimsTab">Ownership Claims</button>
+        <button type="button" class="tab-btn" data-tab="itemsTab">All Reported Items</button>
+        <button type="button" class="tab-btn" data-tab="studentsTab">All Students</button>
+      </div>
+
+      <!-- Claims Tab -->
+      <section id="claimsTab" class="admin-tab-panel">
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Claim ID</th>
+                <th>Item</th>
+                <th>Claimant</th>
+                <th>Ownership &amp; Identifying Details</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminClaimsBody">
+              <tr><td colspan="6">Loading claims...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Items Tab -->
+      <section id="itemsTab" class="admin-tab-panel hidden">
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Item Name</th>
+                <th>Type</th>
+                <th>Location</th>
+                <th>Reporter</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminItemsBody">
+              <tr><td colspan="7">Loading items...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Students Tab -->
+      <section id="studentsTab" class="admin-tab-panel hidden">
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Student ID</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Role</th>
+              </tr>
+            </thead>
+            <tbody id="adminStudentsBody">
+              <tr><td colspan="6">Loading students...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Claim Review Modal -->
+  <div id="reviewClaimModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="reviewClaimTitle">Review Claim</h2>
+        <button type="button" id="closeReviewModal" class="modal-close">&times;</button>
+      </div>
+      <form id="reviewClaimForm">
+        <div class="form-group">
+          <label for="reviewDecision">Decision *</label>
+          <select id="reviewDecision" class="form-control" required>
+            <option value="Approved">Approve Claim</option>
+            <option value="Rejected">Reject Claim</option>
+            <option value="Pending">Keep Pending</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="reviewResponse">Administrator Response *</label>
+          <textarea id="reviewResponse" class="form-control" placeholder="e.g. Verified. Collect from Block A office with your Student ID." required></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" style="flex: 1;">Save Decision</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-content">
+      <span><strong>KhojSetu</strong> — Admin Control Panel</span>
+      <span>Protected by server-side admin role middleware.</span>
+    </div>
+  </footer>
+
+  <button type="button" id="backToTopBtn" class="back-to-top" aria-label="Back to top">&uarr;</button>
+
+  <script src="js/main.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

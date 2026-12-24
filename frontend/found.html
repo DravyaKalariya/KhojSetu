@@ -20,7 +20,9 @@
         <li><a href="found.html" class="active">Found Items</a></li>
         <li><a href="report.html">Report Item</a></li>
         <li><a href="my-reports.html">My Reports</a></li>
+        <li><a href="my-claims.html">My Claims</a></li>
         <li><a href="help.html">Help</a></li>
+        <li id="adminNavSlot" class="hidden"><a href="admin.html">Admin</a></li>
         <li><button type="button" id="logoutBtn" class="nav-btn">Logout</button></li>
       </ul>
 
@@ -36,12 +38,11 @@
       <div class="section-header">
         <div>
           <h1 class="section-title">Found Items on Campus</h1>
-          <p class="section-subtitle">Check items found by fellow students and staff. Claim yours with verification.</p>
+          <p class="section-subtitle">Browse found items and submit an ownership claim for admin review.</p>
         </div>
         <a href="report.html?type=found" class="btn btn-primary btn-sm">+ Report Found Item</a>
       </div>
 
-      <!-- Search, Filter & Sort Controls -->
       <section class="filters-bar">
         <div class="form-group" style="margin-bottom: 0;">
           <label for="searchInput">Search by Item Name</label>
@@ -53,7 +54,7 @@
         </div>
         <div class="form-group" style="margin-bottom: 0;">
           <label for="filterLocation">Location Found</label>
-          <select id="filterLocation" class="form-control"></select>
+          <input type="text" id="filterLocation" class="form-control" placeholder="e.g. Library, Auditorium">
         </div>
         <div class="form-group" style="margin-bottom: 0;">
           <label for="sortDate">Sort by Date</label>
@@ -65,12 +66,15 @@
         <button type="button" id="clearFiltersBtn" class="btn btn-secondary">Clear Filters</button>
       </section>
 
-      <!-- Found Items Grid -->
-      <section class="items-grid" id="itemsGrid" data-page-type="found"></section>
+      <section class="items-grid" id="itemsGrid" data-page-type="found">
+        <div class="loading-box" style="grid-column: 1 / -1;">
+          <div class="loading-spinner"></div>
+          <span>Loading found items...</span>
+        </div>
+      </section>
     </div>
   </main>
 
-  <!-- View Details Modal -->
   <div id="detailsModal" class="modal-backdrop hidden">
     <div class="modal">
       <div class="modal-header">
@@ -83,7 +87,6 @@
     </div>
   </div>
 
-  <!-- Claim Item Modal -->
   <div id="claimModal" class="modal-backdrop hidden">
     <div class="modal">
       <div class="modal-header">
@@ -92,28 +95,32 @@
       </div>
 
       <div class="demo-note" style="margin-top: 0; margin-bottom: 1rem;">
-        <strong>Demo Claim Notice:</strong> Submitting this form marks the item as <em>Claimed</em> in this browser. Real ownership must be verified manually by the finder or college help desk.
+        <strong>Privacy Notice:</strong> Your identifying details are kept private and reviewed only by authorized campus administrators.
       </div>
 
       <form id="claimForm">
         <div class="form-group">
-          <label for="claimStudentName">Your Name</label>
-          <input type="text" id="claimStudentName" class="form-control" required>
+          <label for="claimStudentName">Student Name</label>
+          <input type="text" id="claimStudentName" class="form-control" readonly>
         </div>
         <div class="form-group">
           <label for="claimStudentId">Student ID</label>
-          <input type="text" id="claimStudentId" class="form-control" required>
+          <input type="text" id="claimStudentId" class="form-control" readonly>
         </div>
         <div class="form-group">
-          <label for="claimContact">Contact Number (10 digits)</label>
-          <input type="tel" id="claimContact" class="form-control" placeholder="e.g. 9876543210" required>
+          <label for="claimContact">Contact Number</label>
+          <input type="tel" id="claimContact" class="form-control" required>
         </div>
         <div class="form-group">
-          <label for="claimDetails">Identifying Details (color, sticker, contents, etc.)</label>
-          <textarea id="claimDetails" class="form-control" placeholder="Describe unique marks or proof of ownership..." required></textarea>
+          <label for="claimOwnershipDesc">Ownership Description *</label>
+          <textarea id="claimOwnershipDesc" class="form-control" placeholder="Explain when and where you lost this item..." required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="claimIdentifyingDetails">Identifying Details (unique marks, stickers, contents) *</label>
+          <textarea id="claimIdentifyingDetails" class="form-control" placeholder="Describe specific details only the owner would know..." required></textarea>
         </div>
         <div class="form-actions">
-          <button type="submit" class="btn btn-primary" style="flex: 1;">Submit Claim Request</button>
+          <button type="submit" id="claimSubmitBtn" class="btn btn-primary" style="flex: 1;">Submit Claim</button>
         </div>
       </form>
     </div>
@@ -122,14 +129,12 @@
   <footer class="footer">
     <div class="container footer-content">
       <span><strong>KhojSetu</strong> — Lost on Campus? Let's Find It.</span>
-      <span>Local Storage Demo &bull; Ownership verification is a manual campus process.</span>
+      <span>MySQL Backend &bull; Ownership claims require admin approval.</span>
     </div>
   </footer>
 
   <button type="button" id="backToTopBtn" class="back-to-top" aria-label="Back to top">&uarr;</button>
 
-  <script src="js/storage.js"></script>
-  <script src="js/auth.js"></script>
   <script src="js/main.js"></script>
   <script src="js/items.js"></script>
 </body>

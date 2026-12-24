@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Registration — KhojSetu</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="index.html" class="brand">
+        <img src="assets/logo.svg" alt="KhojSetu Logo">
+        <span>KhojSetu</span>
+      </a>
+      <div class="nav-actions">
+        <a href="index.html" class="btn btn-outline btn-sm" style="color: #fff; border-color: rgba(255,255,255,0.45);">Back to Login</a>
+        <button type="button" id="themeToggleBtn" class="theme-toggle">Dark Mode</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="form-card" style="max-width: 620px;">
+        <h1 class="section-title" style="margin-bottom: 0.35rem;">Student Registration</h1>
+        <p class="section-subtitle" style="margin-bottom: 1.25rem;">
+          Create your KhojSetu account to report lost or found items and track ownership claims.
+        </p>
+
+        <div class="demo-note" style="margin-top: 0; margin-bottom: 1.25rem;">
+          <strong>Prototype Notice:</strong> Student IDs and college emails are not verified against official college records in this prototype.
+        </div>
+
+        <form id="registerForm" novalidate>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="regName">Full Name *</label>
+              <input type="text" id="regName" class="form-control" placeholder="e.g. Aarav Sharma" required>
+            </div>
+
+            <div class="form-group">
+              <label for="regStudentId">College Student ID *</label>
+              <input type="text" id="regStudentId" class="form-control" placeholder="e.g. CSE2026001" required>
+            </div>
+
+            <div class="form-group">
+              <label for="regEmail">College Email *</label>
+              <input type="email" id="regEmail" class="form-control" placeholder="e.g. aarav@college.edu" required>
+            </div>
+
+            <div class="form-group">
+              <label for="regPhone">Contact Number (10 digits) *</label>
+              <input type="tel" id="regPhone" class="form-control" placeholder="e.g. 9876543210" required>
+            </div>
+
+            <div class="form-group">
+              <label for="regPassword">Password (min 6 chars) *</label>
+              <input type="password" id="regPassword" class="form-control" placeholder="Create password" required>
+            </div>
+
+            <div class="form-group">
+              <label for="regConfirmPassword">Confirm Password *</label>
+              <input type="password" id="regConfirmPassword" class="form-control" placeholder="Re-enter password" required>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="registerSubmitBtn" class="btn btn-primary" style="flex: 1;">Create Account</button>
+          </div>
+        </form>
+
+        <p style="margin-top: 1.1rem; font-size: 0.9rem; color: var(--text-secondary);">
+          Already registered? <a href="index.html" style="color: var(--green-mid); font-weight: 600; text-decoration: underline;">Sign in here</a>
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-content">
+      <span><strong>KhojSetu</strong> — Lost on Campus? Let's Find It.</span>
+      <span>Powered by Node.js, Express &amp; MySQL.</span>
+    </div>
+  </footer>
+
+  <button type="button" id="backToTopBtn" class="back-to-top" aria-label="Back to top">&uarr;</button>
+
+  <script src="js/main.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

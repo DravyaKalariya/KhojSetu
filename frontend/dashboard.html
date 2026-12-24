@@ -7,7 +7,6 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <!-- Shared Navigation Bar -->
   <header class="navbar">
     <div class="container nav-container">
       <a href="dashboard.html" class="brand">
@@ -21,7 +20,9 @@
         <li><a href="found.html">Found Items</a></li>
         <li><a href="report.html">Report Item</a></li>
         <li><a href="my-reports.html">My Reports</a></li>
+        <li><a href="my-claims.html">My Claims</a></li>
         <li><a href="help.html">Help</a></li>
+        <li id="adminNavSlot" class="hidden"><a href="admin.html">Admin</a></li>
         <li><button type="button" id="logoutBtn" class="nav-btn">Logout</button></li>
       </ul>
 
@@ -34,7 +35,6 @@
 
   <main class="main-content">
     <div class="container">
-      <!-- Welcome Banner -->
       <section class="welcome-banner">
         <div>
           <h1 id="welcomeStudentName">Welcome!</h1>
@@ -46,45 +46,47 @@
         </div>
       </section>
 
-      <!-- Four Statistics Cards -->
       <section class="stats-grid">
         <div class="stat-card">
           <span class="stat-label">Total Reported Items</span>
-          <span class="stat-value" id="statTotal">0</span>
+          <span class="stat-value" id="statTotal">--</span>
         </div>
         <div class="stat-card">
           <span class="stat-label">Lost Items</span>
-          <span class="stat-value" id="statLost">0</span>
+          <span class="stat-value" id="statLost">--</span>
         </div>
         <div class="stat-card">
           <span class="stat-label">Found Items</span>
-          <span class="stat-value" id="statFound">0</span>
+          <span class="stat-value" id="statFound">--</span>
         </div>
         <div class="stat-card">
           <span class="stat-label">Returned Items</span>
-          <span class="stat-value" id="statReturned">0</span>
+          <span class="stat-value" id="statReturned">--</span>
         </div>
       </section>
 
-      <!-- Recently Reported Items -->
       <section>
         <div class="section-header">
           <div>
             <h2 class="section-title">Recently Reported Items</h2>
-            <p class="section-subtitle">Latest campus updates from Local Storage.</p>
+            <p class="section-subtitle">Latest campus reports fetched from the MySQL database.</p>
           </div>
           <a href="lost.html" class="btn btn-outline btn-sm">Browse All Items</a>
         </div>
-        <div class="items-grid" id="recentItemsGrid"></div>
+        <div class="items-grid" id="recentItemsGrid">
+          <div class="loading-box" style="grid-column: 1 / -1;">
+            <div class="loading-spinner"></div>
+            <span>Loading recent items...</span>
+          </div>
+        </div>
       </section>
 
-      <!-- Responsible Item Recovery Instructions -->
       <section class="info-box">
         <h3>Responsible Item Recovery Guidelines</h3>
         <ul>
-          <li>Always verify ownership using your College Student ID and specific identifying details before collecting or handing over an item.</li>
-          <li>Never share full personal phone numbers publicly; KhojSetu masks contact numbers automatically.</li>
-          <li>Unclaimed items found on campus should be deposited at the nearest department office or Security Help Desk as per college rules.</li>
+          <li>Always verify ownership using your College Student ID and identifying details before collecting or handing over an item.</li>
+          <li>Private contact numbers and claim evidence are hidden from public pages for student privacy.</li>
+          <li>Personal belongings must be returned to rightful owners; direct selling or payments are not permitted on KhojSetu.</li>
         </ul>
       </section>
     </div>
@@ -93,14 +95,12 @@
   <footer class="footer">
     <div class="container footer-content">
       <span><strong>KhojSetu</strong> — Lost on Campus? Let's Find It.</span>
-      <span>Local Storage Demo &bull; Manual college/finder verification required.</span>
+      <span>MySQL Backend &bull; Manual college/admin verification required.</span>
     </div>
   </footer>
 
   <button type="button" id="backToTopBtn" class="back-to-top" aria-label="Back to top">&uarr;</button>
 
-  <script src="js/storage.js"></script>
-  <script src="js/auth.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

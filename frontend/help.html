@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Help &amp; Guidelines — KhojSetu</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="dashboard.html" class="brand">
+        <img src="assets/logo.svg" alt="KhojSetu Logo">
+        <span>KhojSetu</span>
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="lost.html">Lost Items</a></li>
+        <li><a href="found.html">Found Items</a></li>
+        <li><a href="report.html">Report Item</a></li>
+        <li><a href="my-reports.html">My Reports</a></li>
+        <li><a href="my-claims.html">My Claims</a></li>
+        <li><a href="help.html" class="active">Help</a></li>
+        <li id="adminNavSlot" class="hidden"><a href="admin.html">Admin</a></li>
+        <li><button type="button" id="logoutBtn" class="nav-btn">Logout</button></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button type="button" id="themeToggleBtn" class="theme-toggle">Dark Mode</button>
+        <button type="button" id="hamburgerBtn" class="hamburger" aria-label="Toggle Menu">&#9776;</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Help &amp; Campus Guidelines</h1>
+          <p class="section-subtitle">Instructions for reporting, claiming, and returning campus belongings responsibly.</p>
+        </div>
+      </div>
+
+      <section class="help-grid">
+        <article class="help-card">
+          <h3>How to Report a Lost Item</h3>
+          <ol>
+            <li>Open <strong>Report Item</strong> and select <strong>Report Lost Item</strong>.</li>
+            <li>Enter the item name, category, last seen campus location, date, and description.</li>
+            <li>Optionally upload a photo (JPG, PNG, or WEBP up to 2 MB).</li>
+            <li>Submit to generate a unique Report ID and publish it on the <strong>Lost Items</strong> page.</li>
+          </ol>
+        </article>
+
+        <article class="help-card">
+          <h3>How to Report a Found Item</h3>
+          <ol>
+            <li>Open <strong>Report Item</strong> and choose <strong>Report Found Item</strong>.</li>
+            <li>Provide the location where you found the item and the <strong>Collection Location</strong> (e.g., Library Help Desk).</li>
+            <li>Avoid listing hidden serial numbers so only the real owner can prove ownership.</li>
+          </ol>
+        </article>
+
+        <article class="help-card">
+          <h3>How to Claim an Item</h3>
+          <ol>
+            <li>Find your belonging on the <strong>Found Items</strong> page and click <strong>Claim Item</strong>.</li>
+            <li>Enter your ownership description and specific identifying details.</li>
+            <li>Track approval status and admin instructions on the <strong>My Claims</strong> page.</li>
+          </ol>
+        </article>
+
+        <article class="help-card">
+          <h3>How to Collect &amp; Return Items</h3>
+          <ul>
+            <li><strong>Collecting a Verified Item:</strong> Once your claim is <em>Approved</em>, bring your physical College Student ID to the collection point listed on the item.</li>
+            <li><strong>Returning Found Belongings:</strong> Hand over valuable items to a department office or security desk, and mark resolved reports as <strong>Returned</strong> in <strong>My Reports</strong>.</li>
+            <li>Personal belongings must be returned to their rightful owners. Direct selling or payments are strictly not implemented.</li>
+          </ul>
+        </article>
+      </section>
+
+      <section class="info-box" style="margin-bottom: 2rem;">
+        <h3>Future Scope: Unclaimed Item Management</h3>
+        <p style="color: var(--text-secondary); font-size: 0.93rem;">
+          Managing items that remain unclaimed after a semester (such as archiving, campus auctioning, or charity donation) is planned as a future feature requiring formal college administration approval.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="section-title" style="margin-bottom: 1rem;">Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <div class="faq-item">
+            <button type="button" class="faq-question">
+              <span>Are my Student ID and college email verified automatically?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              In this academic prototype, Student IDs and emails are not verified against an official college ERP database. Administrators verify your physical College ID card before handing over approved items.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question">
+              <span>Who can see my phone number and claim details?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              Public Lost and Found pages hide private phone numbers and claim evidence. Only authorized administrators reviewing claims can view ownership details.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question">
+              <span>Can I edit or delete someone else's report?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              No. Both the frontend and backend enforce ownership checks so only the original reporter or an authorized administrator can modify or delete a report.
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-content">
+      <span><strong>KhojSetu</strong> — Lost on Campus? Let's Find It.</span>
+      <span>MySQL Backend &bull; Manual college/admin verification required.</span>
+    </div>
+  </footer>
+
+  <button type="button" id="backToTopBtn" class="back-to-top" aria-label="Back to top">&uarr;</button>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

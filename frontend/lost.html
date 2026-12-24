@@ -20,7 +20,9 @@
         <li><a href="found.html">Found Items</a></li>
         <li><a href="report.html">Report Item</a></li>
         <li><a href="my-reports.html">My Reports</a></li>
+        <li><a href="my-claims.html">My Claims</a></li>
         <li><a href="help.html">Help</a></li>
+        <li id="adminNavSlot" class="hidden"><a href="admin.html">Admin</a></li>
         <li><button type="button" id="logoutBtn" class="nav-btn">Logout</button></li>
       </ul>
 
@@ -36,12 +38,11 @@
       <div class="section-header">
         <div>
           <h1 class="section-title">Lost Items on Campus</h1>
-          <p class="section-subtitle">Search and filter items reported missing by students.</p>
+          <p class="section-subtitle">Search and filter lost belongings reported by students.</p>
         </div>
         <a href="report.html?type=lost" class="btn btn-primary btn-sm">+ Report Lost Item</a>
       </div>
 
-      <!-- Search, Filter & Sort Controls -->
       <section class="filters-bar">
         <div class="form-group" style="margin-bottom: 0;">
           <label for="searchInput">Search by Item Name</label>
@@ -53,7 +54,7 @@
         </div>
         <div class="form-group" style="margin-bottom: 0;">
           <label for="filterLocation">Location</label>
-          <select id="filterLocation" class="form-control"></select>
+          <input type="text" id="filterLocation" class="form-control" placeholder="e.g. Library, Block A">
         </div>
         <div class="form-group" style="margin-bottom: 0;">
           <label for="sortDate">Sort by Date</label>
@@ -65,12 +66,15 @@
         <button type="button" id="clearFiltersBtn" class="btn btn-secondary">Clear Filters</button>
       </section>
 
-      <!-- Lost Items Grid -->
-      <section class="items-grid" id="itemsGrid" data-page-type="lost"></section>
+      <section class="items-grid" id="itemsGrid" data-page-type="lost">
+        <div class="loading-box" style="grid-column: 1 / -1;">
+          <div class="loading-spinner"></div>
+          <span>Loading lost items...</span>
+        </div>
+      </section>
     </div>
   </main>
 
-  <!-- View Details Modal -->
   <div id="detailsModal" class="modal-backdrop hidden">
     <div class="modal">
       <div class="modal-header">
@@ -86,14 +90,12 @@
   <footer class="footer">
     <div class="container footer-content">
       <span><strong>KhojSetu</strong> — Lost on Campus? Let's Find It.</span>
-      <span>Local Storage Demo &bull; Contact numbers are masked for student privacy.</span>
+      <span>MySQL Backend &bull; Private contact numbers are hidden publicly.</span>
     </div>
   </footer>
 
   <button type="button" id="backToTopBtn" class="back-to-top" aria-label="Back to top">&uarr;</button>
 
-  <script src="js/storage.js"></script>
-  <script src="js/auth.js"></script>
   <script src="js/main.js"></script>
   <script src="js/items.js"></script>
 </body>
