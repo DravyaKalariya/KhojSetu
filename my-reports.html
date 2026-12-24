@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Reports — KhojSetu</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="dashboard.html" class="brand">
+        <img src="assets/logo.svg" alt="KhojSetu Logo">
+        <span>KhojSetu</span>
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="lost.html">Lost Items</a></li>
+        <li><a href="found.html">Found Items</a></li>
+        <li><a href="report.html">Report Item</a></li>
+        <li><a href="my-reports.html" class="active">My Reports</a></li>
+        <li><a href="help.html">Help</a></li>
+        <li><button type="button" id="logoutBtn" class="nav-btn">Logout</button></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button type="button" id="themeToggleBtn" class="theme-toggle">Dark Mode</button>
+        <button type="button" id="hamburgerBtn" class="hamburger" aria-label="Toggle Menu">&#9776;</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">My Submitted Reports</h1>
+          <p class="section-subtitle">Edit, delete, or mark your reported campus items as returned.</p>
+        </div>
+        <a href="report.html" class="btn btn-primary btn-sm">+ New Report</a>
+      </div>
+
+      <section class="reports-list" id="myReportsList"></section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-content">
+      <span><strong>KhojSetu</strong> — Lost on Campus? Let's Find It.</span>
+      <span>Changes update your Dashboard statistics automatically.</span>
+    </div>
+  </footer>
+
+  <button type="button" id="backToTopBtn" class="back-to-top" aria-label="Back to top">&uarr;</button>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/report.js"></script>
+</body>
+</html>

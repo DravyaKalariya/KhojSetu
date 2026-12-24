@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Help &amp; Guidelines — KhojSetu</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="dashboard.html" class="brand">
+        <img src="assets/logo.svg" alt="KhojSetu Logo">
+        <span>KhojSetu</span>
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="lost.html">Lost Items</a></li>
+        <li><a href="found.html">Found Items</a></li>
+        <li><a href="report.html">Report Item</a></li>
+        <li><a href="my-reports.html">My Reports</a></li>
+        <li><a href="help.html" class="active">Help</a></li>
+        <li><button type="button" id="logoutBtn" class="nav-btn">Logout</button></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button type="button" id="themeToggleBtn" class="theme-toggle">Dark Mode</button>
+        <button type="button" id="hamburgerBtn" class="hamburger" aria-label="Toggle Menu">&#9776;</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Help &amp; Campus Guidelines</h1>
+          <p class="section-subtitle">Learn how to use KhojSetu responsibly and safely.</p>
+        </div>
+      </div>
+
+      <!-- Four Guide Cards -->
+      <section class="help-grid">
+        <article class="help-card">
+          <h3>How to Report a Lost Item</h3>
+          <ol>
+            <li>Open the <strong>Report Item</strong> page and select <strong>Report Lost Item</strong>.</li>
+            <li>Enter the item name, category, last seen campus location, and date.</li>
+            <li>Add clear identifying details (color, stickers, brand) and an optional photo.</li>
+            <li>Submit the form to receive a unique Report ID and list your item on the Lost Items page.</li>
+          </ol>
+        </article>
+
+        <article class="help-card">
+          <h3>How to Report a Found Item</h3>
+          <ol>
+            <li>Open the <strong>Report Item</strong> page and choose <strong>Report Found Item</strong>.</li>
+            <li>Provide where you found the item and where it can be collected (e.g., Library Help Desk).</li>
+            <li>Keep sensitive details private so only the real owner can describe them during verification.</li>
+            <li>Deposit valuable items at an official college office or security desk when possible.</li>
+          </ol>
+        </article>
+
+        <article class="help-card">
+          <h3>How to Claim an Item</h3>
+          <ol>
+            <li>Browse the <strong>Found Items</strong> page using search and category filters.</li>
+            <li>Click <strong>View Details</strong> to check the collection point and description.</li>
+            <li>Click <strong>Claim Item</strong> and submit your Student ID and unique identifying details.</li>
+            <li>Visit the collection point with your College ID card for manual ownership verification.</li>
+          </ol>
+        </article>
+
+        <article class="help-card">
+          <h3>Responsible Item Collection</h3>
+          <ul>
+            <li>Personal belongings must only be returned to their rightful owners after manual verification.</li>
+            <li>Do not sell, trade, or charge money for returning lost student items.</li>
+            <li>Unclaimed items must be handed over and managed according to official college rules.</li>
+            <li>Student phone numbers are masked publicly to protect privacy.</li>
+          </ul>
+        </article>
+      </section>
+
+      <!-- FAQ Accordion -->
+      <section>
+        <h2 class="section-title" style="margin-bottom: 1rem;">Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <div class="faq-item">
+            <button type="button" class="faq-question">
+              <span>Where is my data stored? Will other devices see my reports?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              KhojSetu is a frontend-only mini-project using Browser Local Storage. All reports, login sessions, and claims are stored only in your current browser on this device.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question">
+              <span>Is the Student Login system secure?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              No. Because there is no backend server or database, the login is strictly a demo simulation to personalize your dashboard and filter "My Reports" by Student ID.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question">
+              <span>How do I mark my item as Returned?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              Go to the <strong>My Reports</strong> page, find your report, and click <strong>Mark as Returned</strong>. Your Dashboard statistics will update automatically.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question">
+              <span>Why is there an image size limit on the Report form?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              Browser Local Storage has a limited capacity (typically around 5 MB). Keeping uploaded photos under 300 KB ensures the app runs smoothly without storage errors.
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-content">
+      <span><strong>KhojSetu</strong> — Lost on Campus? Let's Find It.</span>
+      <span>Local Storage Demo &bull; Manual college/finder verification required.</span>
+    </div>
+  </footer>
+
+  <button type="button" id="backToTopBtn" class="back-to-top" aria-label="Back to top">&uarr;</button>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

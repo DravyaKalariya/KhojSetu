@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — KhojSetu</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Shared Navigation Bar -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="dashboard.html" class="brand">
+        <img src="assets/logo.svg" alt="KhojSetu Logo">
+        <span>KhojSetu</span>
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="dashboard.html" class="active">Dashboard</a></li>
+        <li><a href="lost.html">Lost Items</a></li>
+        <li><a href="found.html">Found Items</a></li>
+        <li><a href="report.html">Report Item</a></li>
+        <li><a href="my-reports.html">My Reports</a></li>
+        <li><a href="help.html">Help</a></li>
+        <li><button type="button" id="logoutBtn" class="nav-btn">Logout</button></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button type="button" id="themeToggleBtn" class="theme-toggle">Dark Mode</button>
+        <button type="button" id="hamburgerBtn" class="hamburger" aria-label="Toggle Menu">&#9776;</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      <!-- Welcome Banner -->
+      <section class="welcome-banner">
+        <div>
+          <h1 id="welcomeStudentName">Welcome!</h1>
+          <p id="welcomeStudentId">Student ID: --</p>
+        </div>
+        <div class="quick-actions">
+          <a href="report.html?type=lost" class="btn btn-white">Report Lost Item</a>
+          <a href="report.html?type=found" class="btn btn-white-outline">Report Found Item</a>
+        </div>
+      </section>
+
+      <!-- Four Statistics Cards -->
+      <section class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-label">Total Reported Items</span>
+          <span class="stat-value" id="statTotal">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Lost Items</span>
+          <span class="stat-value" id="statLost">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Found Items</span>
+          <span class="stat-value" id="statFound">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Returned Items</span>
+          <span class="stat-value" id="statReturned">0</span>
+        </div>
+      </section>
+
+      <!-- Recently Reported Items -->
+      <section>
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Recently Reported Items</h2>
+            <p class="section-subtitle">Latest campus updates from Local Storage.</p>
+          </div>
+          <a href="lost.html" class="btn btn-outline btn-sm">Browse All Items</a>
+        </div>
+        <div class="items-grid" id="recentItemsGrid"></div>
+      </section>
+
+      <!-- Responsible Item Recovery Instructions -->
+      <section class="info-box">
+        <h3>Responsible Item Recovery Guidelines</h3>
+        <ul>
+          <li>Always verify ownership using your College Student ID and specific identifying details before collecting or handing over an item.</li>
+          <li>Never share full personal phone numbers publicly; KhojSetu masks contact numbers automatically.</li>
+          <li>Unclaimed items found on campus should be deposited at the nearest department office or Security Help Desk as per college rules.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-content">
+      <span><strong>KhojSetu</strong> — Lost on Campus? Let's Find It.</span>
+      <span>Local Storage Demo &bull; Manual college/finder verification required.</span>
+    </div>
+  </footer>
+
+  <button type="button" id="backToTopBtn" class="back-to-top" aria-label="Back to top">&uarr;</button>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

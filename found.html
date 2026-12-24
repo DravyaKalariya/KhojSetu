@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Found Items — KhojSetu</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="dashboard.html" class="brand">
+        <img src="assets/logo.svg" alt="KhojSetu Logo">
+        <span>KhojSetu</span>
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="lost.html">Lost Items</a></li>
+        <li><a href="found.html" class="active">Found Items</a></li>
+        <li><a href="report.html">Report Item</a></li>
+        <li><a href="my-reports.html">My Reports</a></li>
+        <li><a href="help.html">Help</a></li>
+        <li><button type="button" id="logoutBtn" class="nav-btn">Logout</button></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button type="button" id="themeToggleBtn" class="theme-toggle">Dark Mode</button>
+        <button type="button" id="hamburgerBtn" class="hamburger" aria-label="Toggle Menu">&#9776;</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Found Items on Campus</h1>
+          <p class="section-subtitle">Check items found by fellow students and staff. Claim yours with verification.</p>
+        </div>
+        <a href="report.html?type=found" class="btn btn-primary btn-sm">+ Report Found Item</a>
+      </div>
+
+      <!-- Search, Filter & Sort Controls -->
+      <section class="filters-bar">
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="searchInput">Search by Item Name</label>
+          <input type="text" id="searchInput" class="form-control" placeholder="e.g. ID Card, Bottle...">
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="filterCategory">Category</label>
+          <select id="filterCategory" class="form-control"></select>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="filterLocation">Location Found</label>
+          <select id="filterLocation" class="form-control"></select>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="sortDate">Sort by Date</label>
+          <select id="sortDate" class="form-control">
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+          </select>
+        </div>
+        <button type="button" id="clearFiltersBtn" class="btn btn-secondary">Clear Filters</button>
+      </section>
+
+      <!-- Found Items Grid -->
+      <section class="items-grid" id="itemsGrid" data-page-type="found"></section>
+    </div>
+  </main>
+
+  <!-- View Details Modal -->
+  <div id="detailsModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalItemName">Item Details</h2>
+        <button type="button" id="closeDetailsModal" class="modal-close">&times;</button>
+      </div>
+      <img id="modalItemImage" src="assets/placeholder-general.svg" alt="Item Image" class="modal-img">
+      <div style="margin-bottom: 0.75rem;" id="modalItemStatus"></div>
+      <div class="detail-list" id="modalItemDetails"></div>
+    </div>
+  </div>
+
+  <!-- Claim Item Modal -->
+  <div id="claimModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="claimItemTitle">Claim Item</h2>
+        <button type="button" id="closeClaimModal" class="modal-close">&times;</button>
+      </div>
+
+      <div class="demo-note" style="margin-top: 0; margin-bottom: 1rem;">
+        <strong>Demo Claim Notice:</strong> Submitting this form marks the item as <em>Claimed</em> in this browser. Real ownership must be verified manually by the finder or college help desk.
+      </div>
+
+      <form id="claimForm">
+        <div class="form-group">
+          <label for="claimStudentName">Your Name</label>
+          <input type="text" id="claimStudentName" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label for="claimStudentId">Student ID</label>
+          <input type="text" id="claimStudentId" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label for="claimContact">Contact Number (10 digits)</label>
+          <input type="tel" id="claimContact" class="form-control" placeholder="e.g. 9876543210" required>
+        </div>
+        <div class="form-group">
+          <label for="claimDetails">Identifying Details (color, sticker, contents, etc.)</label>
+          <textarea id="claimDetails" class="form-control" placeholder="Describe unique marks or proof of ownership..." required></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" style="flex: 1;">Submit Claim Request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-content">
+      <span><strong>KhojSetu</strong> — Lost on Campus? Let's Find It.</span>
+      <span>Local Storage Demo &bull; Ownership verification is a manual campus process.</span>
+    </div>
+  </footer>
+
+  <button type="button" id="backToTopBtn" class="back-to-top" aria-label="Back to top">&uarr;</button>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/items.js"></script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lost Items — KhojSetu</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="dashboard.html" class="brand">
+        <img src="assets/logo.svg" alt="KhojSetu Logo">
+        <span>KhojSetu</span>
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="lost.html" class="active">Lost Items</a></li>
+        <li><a href="found.html">Found Items</a></li>
+        <li><a href="report.html">Report Item</a></li>
+        <li><a href="my-reports.html">My Reports</a></li>
+        <li><a href="help.html">Help</a></li>
+        <li><button type="button" id="logoutBtn" class="nav-btn">Logout</button></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button type="button" id="themeToggleBtn" class="theme-toggle">Dark Mode</button>
+        <button type="button" id="hamburgerBtn" class="hamburger" aria-label="Toggle Menu">&#9776;</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Lost Items on Campus</h1>
+          <p class="section-subtitle">Search and filter items reported missing by students.</p>
+        </div>
+        <a href="report.html?type=lost" class="btn btn-primary btn-sm">+ Report Lost Item</a>
+      </div>
+
+      <!-- Search, Filter & Sort Controls -->
+      <section class="filters-bar">
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="searchInput">Search by Item Name</label>
+          <input type="text" id="searchInput" class="form-control" placeholder="e.g. Calculator, Earbuds...">
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="filterCategory">Category</label>
+          <select id="filterCategory" class="form-control"></select>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="filterLocation">Location</label>
+          <select id="filterLocation" class="form-control"></select>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="sortDate">Sort by Date</label>
+          <select id="sortDate" class="form-control">
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+          </select>
+        </div>
+        <button type="button" id="clearFiltersBtn" class="btn btn-secondary">Clear Filters</button>
+      </section>
+
+      <!-- Lost Items Grid -->
+      <section class="items-grid" id="itemsGrid" data-page-type="lost"></section>
+    </div>
+  </main>
+
+  <!-- View Details Modal -->
+  <div id="detailsModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalItemName">Item Details</h2>
+        <button type="button" id="closeDetailsModal" class="modal-close">&times;</button>
+      </div>
+      <img id="modalItemImage" src="assets/placeholder-general.svg" alt="Item Image" class="modal-img">
+      <div style="margin-bottom: 0.75rem;" id="modalItemStatus"></div>
+      <div class="detail-list" id="modalItemDetails"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-content">
+      <span><strong>KhojSetu</strong> — Lost on Campus? Let's Find It.</span>
+      <span>Local Storage Demo &bull; Contact numbers are masked for student privacy.</span>
+    </div>
+  </footer>
+
+  <button type="button" id="backToTopBtn" class="back-to-top" aria-label="Back to top">&uarr;</button>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/items.js"></script>
+</body>
+</html>

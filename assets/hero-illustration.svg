@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 300" width="420" height="300" fill="none">
+  <rect x="10" y="10" width="400" height="280" rx="24" fill="#F7F4EB"/>
+  <circle cx="340" cy="70" r="36" fill="#D8F3DC"/>
+  <circle cx="80" cy="230" r="44" fill="#EDE8D9"/>
+  <!-- Campus Building Silhouette -->
+  <rect x="65" y="110" width="290" height="120" rx="12" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="2"/>
+  <rect x="85" y="135" width="40" height="30" rx="4" fill="#D8F3DC"/>
+  <rect x="140" y="135" width="40" height="30" rx="4" fill="#D8F3DC"/>
+  <rect x="240" y="135" width="40" height="30" rx="4" fill="#D8F3DC"/>
+  <rect x="295" y="135" width="40" height="30" rx="4" fill="#D8F3DC"/>
+  <rect x="190" y="160" width="40" height="70" rx="6" fill="#2D6A4F"/>
+  <!-- Bridge Arch / KhojSetu Symbol -->
+  <path d="M95 110C135 55 285 55 325 110" stroke="#1B4332" stroke-width="8" stroke-linecap="round"/>
+  <!-- Magnifying Glass -->
+  <circle cx="295" cy="195" r="34" fill="#FFFFFF" stroke="#1B4332" stroke-width="6"/>
+  <line x1="320" y1="220" x2="346" y2="246" stroke="#1B4332" stroke-width="8" stroke-linecap="round"/>
+  <path d="M283 195L291 203L309 185" stroke="#40916C" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Floating Badge -->
+  <rect x="75" y="60" width="108" height="32" rx="16" fill="#1B4332"/>
+  <circle cx="95" cy="76" r="6" fill="#95D5B2"/>
+  <rect x="108" y="72" width="60" height="8" rx="4" fill="#F7F4EB"/>
+</svg>
