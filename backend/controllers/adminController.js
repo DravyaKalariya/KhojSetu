@@ -1,67 +1,104 @@
 // ============================================================================
-// controllers/adminController.js - Protected Administrator Actions
+// controllers/adminController.js - Protected Administrator Actions (MongoDB)
 // ============================================================================
 
 const fs = require("fs");
 const path = require("path");
-const { pool } = require("../config/db");
+const mongoose = require("mongoose");
+const Student = require("../models/Student");
+const Item = require("../models/Item");
+const Claim = require("../models/Claim");
 
-// GET /api/admin/students - List all registered users (never include password_hash)
+// GET /api/admin/students
 async function getAllStudents(req, res) {
   try {
-    const [rows] = await pool.query(
-      "SELECT id, name, student_id, email, phone, role, DATE_FORMAT(created_at, '%Y-%m-%d') AS created_at " +
-        "FROM students ORDER BY created_at DESC"
-    );
-    res.json({ students: rows });
+    const docs = await Student.find().select("-password_hash").sort({ createdAt: -1 });
+    const students = docs.map(function (s) {
+      return {
+        id: s._id.toString(),
+        name: s.name,
+        student_id: s.student_id,
+        email: s.email,
+        phone: s.phone,
+        role: s.role,
+        created_at: s.createdAt ? s.createdAt.toISOString().slice(0, 10) : ""
+      };
+    });
+    res.json({ students: students });
   } catch (error) {
     console.error("Admin get students error:", error.message);
     res.status(500).json({ error: "Failed to load students." });
   }
 }
 
-// GET /api/admin/items - List all reported items with reporter info
+// GET /api/admin/items
 async function getAllItemsAdmin(req, res) {
   try {
-    const [rows] = await pool.query(
-      "SELECT i.id, i.item_name, i.type, i.category, i.location, DATE_FORMAT(i.item_date, '%Y-%m-%d') AS item_date, " +
-        "i.status, i.collection_location, s.name AS reporter_name, s.student_id AS reporter_student_id " +
-        "FROM items i JOIN students s ON i.reported_by = s.id ORDER BY i.created_at DESC"
-    );
-    res.json({ items: rows });
+    const docs = await Item.find()
+      .populate("reported_by", "name student_id")
+      .sort({ createdAt: -1 });
+
+    const items = docs.map(function (doc) {
+      const reporter = doc.reported_by;
+      return {
+        id: doc._id.toString(),
+        item_name: doc.item_name,
+        type: doc.type,
+        category: doc.category,
+        location: doc.location,
+        item_date: doc.item_date,
+        status: doc.status,
+        collection_location: doc.collection_location,
+        reporter_name: reporter ? reporter.name : "",
+        reporter_student_id: reporter ? reporter.student_id : ""
+      };
+    });
+
+    res.json({ items: items });
   } catch (error) {
     console.error("Admin get items error:", error.message);
     res.status(500).json({ error: "Failed to load items." });
   }
 }
 
-// GET /api/admin/claims - List all ownership claims with private evidence for review
+// GET /api/admin/claims
 async function getAllClaimsAdmin(req, res) {
   try {
-    const [rows] = await pool.query(
-      "SELECT c.id, c.item_id, c.ownership_details, c.status, c.admin_response, " +
-        "DATE_FORMAT(c.created_at, '%Y-%m-%d') AS submitted_date, " +
-        "i.item_name, s.name AS claimant_name, s.student_id AS claimant_student_id, s.phone AS claimant_phone " +
-        "FROM claims c " +
-        "JOIN items i ON c.item_id = i.id " +
-        "JOIN students s ON c.student_id = s.id " +
-        "ORDER BY c.created_at DESC"
-    );
-    res.json({ claims: rows });
+    const docs = await Claim.find()
+      .populate("item_id", "item_name")
+      .populate("student_id", "name student_id phone")
+      .sort({ createdAt: -1 });
+
+    const claims = docs.map(function (c) {
+      return {
+        id: c._id.toString(),
+        item_id: c.item_id ? c.item_id._id.toString() : "",
+        item_name: c.item_id ? c.item_id.item_name : "Removed Item",
+        claimant_name: c.student_id ? c.student_id.name : "",
+        claimant_student_id: c.student_id ? c.student_id.student_id : "",
+        claimant_phone: c.student_id ? c.student_id.phone : "",
+        ownership_details: c.ownership_details,
+        status: c.status,
+        admin_response: c.admin_response,
+        submitted_date: c.createdAt ? c.createdAt.toISOString().slice(0, 10) : ""
+      };
+    });
+
+    res.json({ claims: claims });
   } catch (error) {
     console.error("Admin get claims error:", error.message);
     res.status(500).json({ error: "Failed to load claims." });
   }
 }
 
-// PATCH /api/admin/claims/:id - Approve or Reject a claim
+// PATCH /api/admin/claims/:id
 async function reviewClaim(req, res) {
   try {
-    const claimId = Number(req.params.id);
+    const claimId = req.params.id;
     const status = req.body.status;
     const adminResponse = (req.body.admin_response || "").trim();
 
-    if (!Number.isInteger(claimId) || claimId <= 0) {
+    if (!mongoose.Types.ObjectId.isValid(claimId)) {
       return res.status(400).json({ error: "Invalid claim ID." });
     }
 
@@ -69,19 +106,17 @@ async function reviewClaim(req, res) {
       return res.status(400).json({ error: "Invalid claim status." });
     }
 
-    const [claims] = await pool.query("SELECT id, item_id FROM claims WHERE id = ?", [claimId]);
-    if (claims.length === 0) {
+    const claim = await Claim.findById(claimId);
+    if (!claim) {
       return res.status(404).json({ error: "Claim not found." });
     }
 
-    await pool.query(
-      "UPDATE claims SET status = ?, admin_response = ? WHERE id = ?",
-      [status, adminResponse || null, claimId]
-    );
+    claim.status = status;
+    claim.admin_response = adminResponse || null;
+    await claim.save();
 
-    // If approved, mark the item as Claimed (admin can mark Returned once physically handed over)
     if (status === "Approved") {
-      await pool.query("UPDATE items SET status = 'Claimed' WHERE id = ?", [claims[0].item_id]);
+      await Item.findByIdAndUpdate(claim.item_id, { status: "Claimed" });
     }
 
     res.json({ message: "Claim #" + claimId + " updated to " + status + "." });
@@ -91,23 +126,23 @@ async function reviewClaim(req, res) {
   }
 }
 
-// DELETE /api/admin/items/:id - Remove inappropriate or spam reports
+// DELETE /api/admin/items/:id
 async function deleteItemAdmin(req, res) {
   try {
-    const itemId = Number(req.params.id);
-    if (!Number.isInteger(itemId) || itemId <= 0) {
+    const itemId = req.params.id;
+    if (!mongoose.Types.ObjectId.isValid(itemId)) {
       return res.status(400).json({ error: "Invalid item ID." });
     }
 
-    const [rows] = await pool.query("SELECT image_path FROM items WHERE id = ?", [itemId]);
-    if (rows.length === 0) {
+    const item = await Item.findByIdAndDelete(itemId);
+    if (!item) {
       return res.status(404).json({ error: "Item not found." });
     }
 
-    await pool.query("DELETE FROM items WHERE id = ?", [itemId]);
+    await Claim.deleteMany({ item_id: itemId });
 
-    if (rows[0].image_path) {
-      const fullPath = path.join(__dirname, "..", "uploads", path.basename(rows[0].image_path));
+    if (item.image_path) {
+      const fullPath = path.join(__dirname, "..", "uploads", path.basename(item.image_path));
       fs.unlink(fullPath, function () {});
     }
 

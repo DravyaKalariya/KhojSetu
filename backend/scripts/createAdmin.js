@@ -1,12 +1,12 @@
 // ============================================================================
-// scripts/createAdmin.js - Development-Only Initial Admin Account Creator
+// scripts/createAdmin.js - Development-Only Initial Admin Account Creator (MongoDB)
 // Usage: npm run seed-admin (reads credentials from backend/.env)
-// Never allow regular students to assign themselves the 'admin' role via API.
 // ============================================================================
 
 const bcrypt = require("bcrypt");
 require("dotenv").config();
-const { pool } = require("../config/db");
+const { connectDB, mongoose } = require("../config/db");
+const Student = require("../models/Student");
 
 async function createInitialAdmin() {
   const name = process.env.ADMIN_NAME || "Campus Admin";
@@ -16,30 +16,37 @@ async function createInitialAdmin() {
   const plainPassword = process.env.ADMIN_PASSWORD || "Admin@1234";
 
   try {
-    const [existing] = await pool.query(
-      "SELECT id FROM students WHERE student_id = ? OR email = ?",
-      [studentId, email]
-    );
+    const connected = await connectDB();
+    if (!connected) return;
 
     const passwordHash = await bcrypt.hash(plainPassword, 10);
 
-    if (existing.length > 0) {
-      await pool.query(
-        "UPDATE students SET name = ?, phone = ?, password_hash = ?, role = 'admin' WHERE id = ?",
-        [name, phone, passwordHash, existing[0].id]
-      );
+    const existing = await Student.findOne({
+      $or: [{ student_id: studentId }, { email: email }]
+    });
+
+    if (existing) {
+      existing.name = name;
+      existing.phone = phone;
+      existing.password_hash = passwordHash;
+      existing.role = "admin";
+      await existing.save();
       console.log("Updated existing admin account:", studentId);
     } else {
-      await pool.query(
-        "INSERT INTO students (name, student_id, email, phone, password_hash, role) VALUES (?, ?, ?, ?, ?, 'admin')",
-        [name, studentId, email, phone, passwordHash]
-      );
+      await Student.create({
+        name: name,
+        student_id: studentId,
+        email: email,
+        phone: phone,
+        password_hash: passwordHash,
+        role: "admin"
+      });
       console.log("Created initial admin account:", studentId);
     }
   } catch (error) {
     console.error("Failed to create admin account:", error.message);
   } finally {
-    await pool.end();
+    await mongoose.disconnect();
   }
 }
 

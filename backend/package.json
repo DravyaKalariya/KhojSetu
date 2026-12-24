@@ -1,11 +1,12 @@
 {
   "name": "khojsetu-backend",
   "version": "1.0.0",
-  "description": "Backend API for KhojSetu - College Campus Lost and Found Platform",
+  "description": "Backend API for KhojSetu - College Campus Lost and Found Platform (MongoDB + Mongoose)",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "seed-admin": "node scripts/createAdmin.js"
+    "seed-admin": "node scripts/createAdmin.js",
+    "seed-sample": "node scripts/seedSampleData.js"
   },
   "dependencies": {
     "bcrypt": "^5.1.1",
@@ -13,7 +14,7 @@
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
     "express-session": "^1.18.0",
-    "multer": "^1.4.5-lts.1",
-    "mysql2": "^3.11.0"
+    "mongoose": "^8.4.0",
+    "multer": "^1.4.5-lts.1"
   }
 }

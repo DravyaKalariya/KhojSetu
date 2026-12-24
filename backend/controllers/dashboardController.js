@@ -1,33 +1,40 @@
 // ============================================================================
-// controllers/dashboardController.js - Live Dashboard Statistics
+// controllers/dashboardController.js - Live Dashboard Statistics (MongoDB)
 // ============================================================================
 
-const { pool } = require("../config/db");
+const Item = require("../models/Item");
 
 // GET /api/dashboard/stats
 async function getDashboardStats(req, res) {
   try {
-    const [counts] = await pool.query(
-      "SELECT " +
-        "COUNT(*) AS totalItems, " +
-        "SUM(CASE WHEN type = 'lost' THEN 1 ELSE 0 END) AS lostItems, " +
-        "SUM(CASE WHEN type = 'found' THEN 1 ELSE 0 END) AS foundItems, " +
-        "SUM(CASE WHEN status = 'Returned' THEN 1 ELSE 0 END) AS returnedItems " +
-        "FROM items"
-    );
+    const [totalItems, lostItems, foundItems, returnedItems, recentDocs] = await Promise.all([
+      Item.countDocuments(),
+      Item.countDocuments({ type: "lost" }),
+      Item.countDocuments({ type: "found" }),
+      Item.countDocuments({ status: "Returned" }),
+      Item.find().sort({ createdAt: -1 }).limit(3)
+    ]);
 
-    const [recentItems] = await pool.query(
-      "SELECT id, item_name, type, category, location, DATE_FORMAT(item_date, '%Y-%m-%d') AS item_date, " +
-        "image_path, description, status " +
-        "FROM items ORDER BY created_at DESC LIMIT 3"
-    );
+    const recentItems = recentDocs.map(function (doc) {
+      return {
+        id: doc._id.toString(),
+        item_name: doc.item_name,
+        type: doc.type,
+        category: doc.category,
+        location: doc.location,
+        item_date: doc.item_date,
+        image_path: doc.image_path,
+        description: doc.description,
+        status: doc.status
+      };
+    });
 
     res.json({
       stats: {
-        totalItems: Number(counts[0].totalItems) || 0,
-        lostItems: Number(counts[0].lostItems) || 0,
-        foundItems: Number(counts[0].foundItems) || 0,
-        returnedItems: Number(counts[0].returnedItems) || 0
+        totalItems: totalItems,
+        lostItems: lostItems,
+        foundItems: foundItems,
+        returnedItems: returnedItems
       },
       recentItems: recentItems
     });

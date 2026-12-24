@@ -1,10 +1,11 @@
 // ============================================================================
-// controllers/itemController.js - Lost & Found Item CRUD + Search/Filter/Sort
+// controllers/itemController.js - Lost & Found Item CRUD + Search (MongoDB)
 // ============================================================================
 
 const fs = require("fs");
 const path = require("path");
-const { pool } = require("../config/db");
+const mongoose = require("mongoose");
+const Item = require("../models/Item");
 
 const VALID_CATEGORIES = [
   "Electronics",
@@ -20,114 +21,103 @@ const VALID_CATEGORIES = [
 
 const VALID_STATUSES = ["Lost", "Found", "Claimed", "Returned"];
 
-// Helper to parse and validate positive integer IDs
-function parsePositiveId(rawId) {
-  const id = Number(rawId);
-  if (!Number.isInteger(id) || id <= 0) {
-    return null;
-  }
-  return id;
-}
-
-// Helper to remove old uploaded file from disk safely
 function deleteUploadedFile(imagePath) {
   if (!imagePath) return;
-  const filename = path.basename(imagePath);
-  const fullPath = path.join(__dirname, "..", "uploads", filename);
-  fs.unlink(fullPath, function () {
-    // Ignore error if file was already removed
-  });
+  const fullPath = path.join(__dirname, "..", "uploads", path.basename(imagePath));
+  fs.unlink(fullPath, function () {});
+}
+
+// Format MongoDB Item document into clean JSON for frontend
+function formatItem(doc) {
+  const reporter = doc.reported_by && doc.reported_by.name ? doc.reported_by : null;
+  return {
+    id: doc._id.toString(),
+    item_name: doc.item_name,
+    type: doc.type,
+    category: doc.category,
+    location: doc.location,
+    item_date: doc.item_date,
+    image_path: doc.image_path,
+    description: doc.description,
+    collection_location: doc.collection_location,
+    status: doc.status,
+    reported_by: reporter ? reporter._id.toString() : doc.reported_by.toString(),
+    reporter_name: reporter ? reporter.name : "",
+    reporter_student_id: reporter ? reporter.student_id : "",
+    created_at: doc.createdAt
+  };
 }
 
 // GET /api/items?type=lost|found&search=...&category=...&location=...&sort=newest|oldest
-// Publicly hides reporter's private phone and email
 async function getItems(req, res) {
   try {
+    const filter = {};
     const type = req.query.type;
     const search = (req.query.search || "").trim();
     const category = (req.query.category || "").trim();
     const location = (req.query.location || "").trim();
-    const sort = req.query.sort === "oldest" ? "ASC" : "DESC";
-
-    let sql =
-      "SELECT i.id, i.item_name, i.type, i.category, i.location, DATE_FORMAT(i.item_date, '%Y-%m-%d') AS item_date, " +
-      "i.image_path, i.description, i.collection_location, i.status, i.reported_by, i.created_at, " +
-      "s.name AS reporter_name, s.student_id AS reporter_student_id " +
-      "FROM items i JOIN students s ON i.reported_by = s.id WHERE 1=1";
-    const params = [];
+    const sortDir = req.query.sort === "oldest" ? 1 : -1;
 
     if (type === "lost" || type === "found") {
-      sql += " AND i.type = ?";
-      params.push(type);
+      filter.type = type;
     }
     if (search) {
-      sql += " AND i.item_name LIKE ?";
-      params.push("%" + search + "%");
+      filter.item_name = { $regex: search, $options: "i" };
     }
     if (category && category !== "all") {
-      sql += " AND i.category = ?";
-      params.push(category);
+      filter.category = category;
     }
     if (location) {
-      sql += " AND i.location LIKE ?";
-      params.push("%" + location + "%");
+      filter.location = { $regex: location, $options: "i" };
     }
 
-    sql += " ORDER BY i.item_date " + sort + ", i.id " + sort;
+    const docs = await Item.find(filter)
+      .populate("reported_by", "name student_id")
+      .sort({ item_date: sortDir, createdAt: sortDir });
 
-    const [rows] = await pool.query(sql, params);
-    res.json({ items: rows });
+    res.json({ items: docs.map(formatItem) });
   } catch (error) {
     console.error("Get items error:", error.message);
     res.status(500).json({ error: "Failed to fetch items." });
   }
 }
 
-// GET /api/items/my-reports - Only items reported by the logged-in student
+// GET /api/items/my-reports
 async function getMyReports(req, res) {
   try {
     const userId = req.session.user.id;
-    const [rows] = await pool.query(
-      "SELECT id, item_name, type, category, location, DATE_FORMAT(item_date, '%Y-%m-%d') AS item_date, " +
-        "image_path, description, collection_location, status, created_at " +
-        "FROM items WHERE reported_by = ? ORDER BY created_at DESC",
-      [userId]
-    );
-    res.json({ items: rows });
+    const docs = await Item.find({ reported_by: userId })
+      .populate("reported_by", "name student_id")
+      .sort({ createdAt: -1 });
+
+    res.json({ items: docs.map(formatItem) });
   } catch (error) {
     console.error("Get my reports error:", error.message);
     res.status(500).json({ error: "Failed to fetch your reports." });
   }
 }
 
-// GET /api/items/:id - Single item details (without exposing private phone/email)
+// GET /api/items/:id
 async function getItemById(req, res) {
   try {
-    const itemId = parsePositiveId(req.params.id);
-    if (!itemId) {
+    const itemId = req.params.id;
+    if (!mongoose.Types.ObjectId.isValid(itemId)) {
       return res.status(400).json({ error: "Invalid item ID." });
     }
 
-    const [rows] = await pool.query(
-      "SELECT i.id, i.item_name, i.type, i.category, i.location, DATE_FORMAT(i.item_date, '%Y-%m-%d') AS item_date, " +
-        "i.image_path, i.description, i.collection_location, i.status, i.reported_by, i.created_at, " +
-        "s.name AS reporter_name, s.student_id AS reporter_student_id " +
-        "FROM items i JOIN students s ON i.reported_by = s.id WHERE i.id = ?",
-      [itemId]
-    );
-
-    if (rows.length === 0) {
+    const doc = await Item.findById(itemId).populate("reported_by", "name student_id");
+    if (!doc) {
       return res.status(404).json({ error: "Item not found." });
     }
 
-    res.json({ item: rows[0] });
+    res.json({ item: formatItem(doc) });
   } catch (error) {
     console.error("Get item by ID error:", error.message);
     res.status(500).json({ error: "Failed to fetch item details." });
   }
 }
 
-// POST /api/items - Create a new lost or found item report
+// POST /api/items
 async function createItem(req, res) {
   try {
     const itemName = (req.body.item_name || "").trim();
@@ -155,28 +145,23 @@ async function createItem(req, res) {
 
     const imagePath = req.file ? "/uploads/" + req.file.filename : null;
     const defaultStatus = type === "found" ? "Found" : "Lost";
-    const reportedBy = req.session.user.id;
 
-    const [result] = await pool.query(
-      "INSERT INTO items (item_name, type, category, location, item_date, image_path, description, collection_location, status, reported_by) " +
-        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-      [
-        itemName,
-        type,
-        category,
-        location,
-        itemDate,
-        imagePath,
-        description,
-        type === "found" ? collectionLocation : null,
-        defaultStatus,
-        reportedBy
-      ]
-    );
+    const created = await Item.create({
+      item_name: itemName,
+      type: type,
+      category: category,
+      location: location,
+      item_date: itemDate,
+      image_path: imagePath,
+      description: description,
+      collection_location: type === "found" ? collectionLocation : null,
+      status: defaultStatus,
+      reported_by: req.session.user.id
+    });
 
     res.status(201).json({
       message: "Report submitted successfully!",
-      reportId: result.insertId
+      reportId: created._id.toString()
     });
   } catch (error) {
     console.error("Create item error:", error.message);
@@ -184,25 +169,23 @@ async function createItem(req, res) {
   }
 }
 
-// PUT /api/items/:id - Edit report (only original reporter or admin)
+// PUT /api/items/:id
 async function updateItem(req, res) {
   try {
-    const itemId = parsePositiveId(req.params.id);
-    if (!itemId) {
+    const itemId = req.params.id;
+    if (!mongoose.Types.ObjectId.isValid(itemId)) {
       if (req.file) deleteUploadedFile(req.file.filename);
       return res.status(400).json({ error: "Invalid item ID." });
     }
 
-    const [existingRows] = await pool.query("SELECT * FROM items WHERE id = ?", [itemId]);
-    if (existingRows.length === 0) {
+    const existingItem = await Item.findById(itemId);
+    if (!existingItem) {
       if (req.file) deleteUploadedFile(req.file.filename);
       return res.status(404).json({ error: "Report not found." });
     }
 
-    const existingItem = existingRows[0];
     const user = req.session.user;
-
-    if (existingItem.reported_by !== user.id && user.role !== "admin") {
+    if (existingItem.reported_by.toString() !== user.id && user.role !== "admin") {
       if (req.file) deleteUploadedFile(req.file.filename);
       return res.status(403).json({ error: "You are not authorized to edit this report." });
     }
@@ -230,27 +213,20 @@ async function updateItem(req, res) {
       return res.status(400).json({ error: "Collection location is required for found items." });
     }
 
-    let finalImagePath = existingItem.image_path;
     if (req.file) {
       deleteUploadedFile(existingItem.image_path);
-      finalImagePath = "/uploads/" + req.file.filename;
+      existingItem.image_path = "/uploads/" + req.file.filename;
     }
 
-    await pool.query(
-      "UPDATE items SET item_name = ?, type = ?, category = ?, location = ?, item_date = ?, image_path = ?, description = ?, collection_location = ? WHERE id = ?",
-      [
-        itemName,
-        type,
-        category,
-        location,
-        itemDate,
-        finalImagePath,
-        description,
-        type === "found" ? collectionLocation : null,
-        itemId
-      ]
-    );
+    existingItem.item_name = itemName;
+    existingItem.type = type;
+    existingItem.category = category;
+    existingItem.location = location;
+    existingItem.item_date = itemDate;
+    existingItem.description = description;
+    existingItem.collection_location = type === "found" ? collectionLocation : null;
 
+    await existingItem.save();
     res.json({ message: "Report updated successfully." });
   } catch (error) {
     console.error("Update item error:", error.message);
@@ -258,27 +234,25 @@ async function updateItem(req, res) {
   }
 }
 
-// DELETE /api/items/:id - Delete report (only original reporter or admin)
+// DELETE /api/items/:id
 async function deleteItem(req, res) {
   try {
-    const itemId = parsePositiveId(req.params.id);
-    if (!itemId) {
+    const itemId = req.params.id;
+    if (!mongoose.Types.ObjectId.isValid(itemId)) {
       return res.status(400).json({ error: "Invalid item ID." });
     }
 
-    const [rows] = await pool.query("SELECT * FROM items WHERE id = ?", [itemId]);
-    if (rows.length === 0) {
+    const item = await Item.findById(itemId);
+    if (!item) {
       return res.status(404).json({ error: "Report not found." });
     }
 
-    const item = rows[0];
     const user = req.session.user;
-
-    if (item.reported_by !== user.id && user.role !== "admin") {
+    if (item.reported_by.toString() !== user.id && user.role !== "admin") {
       return res.status(403).json({ error: "You are not authorized to delete this report." });
     }
 
-    await pool.query("DELETE FROM items WHERE id = ?", [itemId]);
+    await Item.findByIdAndDelete(itemId);
     deleteUploadedFile(item.image_path);
 
     res.json({ message: "Report deleted successfully." });
@@ -288,27 +262,28 @@ async function deleteItem(req, res) {
   }
 }
 
-// PATCH /api/items/:id/status - Update status (original reporter or admin)
+// PATCH /api/items/:id/status
 async function updateItemStatus(req, res) {
   try {
-    const itemId = parsePositiveId(req.params.id);
+    const itemId = req.params.id;
     const newStatus = req.body.status;
 
-    if (!itemId || VALID_STATUSES.indexOf(newStatus) === -1) {
+    if (!mongoose.Types.ObjectId.isValid(itemId) || VALID_STATUSES.indexOf(newStatus) === -1) {
       return res.status(400).json({ error: "Invalid item ID or status." });
     }
 
-    const [rows] = await pool.query("SELECT reported_by FROM items WHERE id = ?", [itemId]);
-    if (rows.length === 0) {
+    const item = await Item.findById(itemId);
+    if (!item) {
       return res.status(404).json({ error: "Report not found." });
     }
 
     const user = req.session.user;
-    if (rows[0].reported_by !== user.id && user.role !== "admin") {
+    if (item.reported_by.toString() !== user.id && user.role !== "admin") {
       return res.status(403).json({ error: "You are not authorized to update this item status." });
     }
 
-    await pool.query("UPDATE items SET status = ? WHERE id = ?", [newStatus, itemId]);
+    item.status = newStatus;
+    await item.save();
     res.json({ message: "Item status updated to " + newStatus + "." });
   } catch (error) {
     console.error("Update status error:", error.message);

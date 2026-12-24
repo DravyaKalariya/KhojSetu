@@ -1,9 +1,9 @@
 // ============================================================================
-// controllers/authController.js - Student Registration, Login, Logout & Session
+// controllers/authController.js - Registration, Login, Logout & Session (MongoDB)
 // ============================================================================
 
 const bcrypt = require("bcrypt");
-const { pool } = require("../config/db");
+const Student = require("../models/Student");
 
 // POST /api/auth/register
 async function register(req, res) {
@@ -35,38 +35,36 @@ async function register(req, res) {
       return res.status(400).json({ error: "Passwords do not match." });
     }
 
-    // Check duplicate Student ID and Email separately for clear user feedback
-    const [existingStudentId] = await pool.query(
-      "SELECT id FROM students WHERE student_id = ?",
-      [studentId]
-    );
-    if (existingStudentId.length > 0) {
+    // Check duplicate Student ID and Email separately
+    const existingStudentId = await Student.findOne({ student_id: studentId });
+    if (existingStudentId) {
       return res.status(409).json({ error: "This student ID is already registered." });
     }
 
-    const [existingEmail] = await pool.query(
-      "SELECT id FROM students WHERE email = ?",
-      [email]
-    );
-    if (existingEmail.length > 0) {
+    const existingEmail = await Student.findOne({ email: email });
+    if (existingEmail) {
       return res.status(409).json({ error: "This email is already registered." });
     }
 
     // Hash password securely with bcrypt (10 salt rounds)
     const passwordHash = await bcrypt.hash(password, 10);
 
-    // Always assign role 'student' on public registration (never allow self-assigning 'admin')
-    await pool.query(
-      "INSERT INTO students (name, student_id, email, phone, password_hash, role) VALUES (?, ?, ?, ?, ?, 'student')",
-      [name, studentId, email, phone, passwordHash]
-    );
+    // Always assign role 'student' on public registration
+    await Student.create({
+      name: name,
+      student_id: studentId,
+      email: email,
+      phone: phone,
+      password_hash: passwordHash,
+      role: "student"
+    });
 
     res.status(201).json({
       message: "Account created successfully! Please log in."
     });
   } catch (error) {
     console.error("Register error:", error.message);
-    res.status(500).json({ error: "Failed to register student account." });
+    res.status(500).json({ error: "Registration failed. Please try again." });
   }
 }
 
@@ -80,25 +78,25 @@ async function login(req, res) {
       return res.status(400).json({ error: "Student ID/Email and password are required." });
     }
 
-    const [rows] = await pool.query(
-      "SELECT id, name, student_id, email, phone, password_hash, role FROM students WHERE student_id = ? OR email = ?",
-      [identifier.toUpperCase(), identifier.toLowerCase()]
-    );
+    const user = await Student.findOne({
+      $or: [
+        { student_id: identifier.toUpperCase() },
+        { email: identifier.toLowerCase() }
+      ]
+    });
 
-    if (rows.length === 0) {
+    if (!user) {
       return res.status(401).json({ error: "Invalid Student ID/Email or password." });
     }
 
-    const user = rows[0];
     const isMatch = await bcrypt.compare(password, user.password_hash);
-
     if (!isMatch) {
       return res.status(401).json({ error: "Invalid Student ID/Email or password." });
     }
 
     // Store safe user info in session (never store password_hash in session)
     const userSessionData = {
-      id: user.id,
+      id: user._id.toString(),
       name: user.name,
       student_id: user.student_id,
       email: user.email,

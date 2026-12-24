@@ -1,34 +1,30 @@
 // ============================================================================
-// config/db.js - MySQL Connection Pool using mysql2/promise
+// config/db.js - MongoDB Connection using Mongoose & dotenv
 // ============================================================================
 
-const mysql = require("mysql2/promise");
+const mongoose = require("mongoose");
 require("dotenv").config();
 
-// Create a reusable connection pool so multiple requests share connections
-const pool = mysql.createPool({
-  host: process.env.DB_HOST || "localhost",
-  port: Number(process.env.DB_PORT) || 3306,
-  user: process.env.DB_USER || "root",
-  password: process.env.DB_PASSWORD || "",
-  database: process.env.DB_NAME || "khojsetu",
-  waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0
-});
+// Connect to MongoDB using MONGODB_URI from backend/.env
+async function connectDB() {
+  const mongoUri = process.env.MONGODB_URI;
 
-// Test database connection once on server startup
-async function testDatabaseConnection() {
+  if (!mongoUri) {
+    console.error("MONGODB_URI is missing in backend/.env");
+    return false;
+  }
+
   try {
-    const connection = await pool.getConnection();
-    console.log("Connected to MySQL database:", process.env.DB_NAME || "khojsetu");
-    connection.release();
+    await mongoose.connect(mongoUri);
+    console.log("Connected to MongoDB database:", mongoose.connection.name);
+    return true;
   } catch (error) {
-    console.error("MySQL connection failed:", error.message);
+    console.error("MongoDB connection failed:", error.message);
+    return false;
   }
 }
 
 module.exports = {
-  pool,
-  testDatabaseConnection
+  connectDB,
+  mongoose
 };

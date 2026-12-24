@@ -1,5 +1,5 @@
 // ============================================================================
-// server.js - Main Express Application for KhojSetu
+// server.js - Main Express Application for KhojSetu (MongoDB + Mongoose)
 // ============================================================================
 
 const fs = require("fs");
@@ -9,7 +9,7 @@ const cors = require("cors");
 const session = require("express-session");
 require("dotenv").config();
 
-const { pool, testDatabaseConnection } = require("./config/db");
+const { connectDB, mongoose } = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
 const itemRoutes = require("./routes/itemRoutes");
 const claimRoutes = require("./routes/claimRoutes");
@@ -20,7 +20,7 @@ const app = express();
 const PORT = Number(process.env.PORT) || 5000;
 const isProduction = process.env.NODE_ENV === "production";
 
-// 1. CORS Middleware (explicit origins + credentials: true; never use '*' with credentials)
+// 1. CORS Middleware (explicit origins + credentials: true)
 const allowedOrigins = [
   process.env.FRONTEND_ORIGIN || "http://127.0.0.1:5500",
   "http://localhost:5500",
@@ -32,7 +32,6 @@ const allowedOrigins = [
 app.use(
   cors({
     origin: function (origin, callback) {
-      // Allow requests with no origin (like same-origin, curl, or Postman) or listed dev origins
       if (!origin || allowedOrigins.indexOf(origin) !== -1) {
         callback(null, true);
       } else {
@@ -50,7 +49,6 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // 3. Configure Server-Side Sessions
-// Note: In production, use HTTPS (secure: true) and a persistent session store (e.g. MySQL session store).
 app.use(
   session({
     name: "khojsetu.sid",
@@ -81,25 +79,17 @@ app.use("/api/claims", claimRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/admin", adminRoutes);
 
-// 6. Health check endpoint (verifies server + MySQL connectivity safely)
-app.get("/api/health", async function (req, res) {
-  try {
-    await pool.query("SELECT 1");
-    res.json({
-      ok: true,
-      server: "running",
-      database: "connected",
-      message: "KhojSetu API and MySQL database are running."
-    });
-  } catch (error) {
-    console.error("Health check DB error:", error.message);
-    res.status(503).json({
-      ok: false,
-      server: "running",
-      database: "disconnected",
-      message: "Backend server is running, but MySQL connection failed."
-    });
-  }
+// 6. Health check endpoint (verifies server + MongoDB connectivity safely)
+app.get("/api/health", function (req, res) {
+  const isDbConnected = mongoose.connection.readyState === 1;
+  res.status(isDbConnected ? 200 : 503).json({
+    ok: isDbConnected,
+    server: "running",
+    database: isDbConnected ? "connected" : "disconnected",
+    message: isDbConnected
+      ? "KhojSetu API and MongoDB database are running."
+      : "Backend server is running, but MongoDB is not connected."
+  });
 });
 
 // 7. Global error handler (including Multer upload errors)
@@ -111,10 +101,10 @@ app.use(function (err, req, res, next) {
   res.status(err.status || 500).json({ error: err.message || "Internal server error." });
 });
 
-// Start Server with port-conflict error handling
+// Start Server and connect to MongoDB
 const server = app.listen(PORT, function () {
   console.log("KhojSetu server running at http://localhost:" + PORT);
-  testDatabaseConnection();
+  connectDB();
 });
 
 server.on("error", function (error) {
