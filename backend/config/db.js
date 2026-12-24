@@ -15,7 +15,7 @@ async function connectDB() {
   }
 
   try {
-    await mongoose.connect(mongoUri);
+    await mongoose.connect(mongoUri, { dbName: "khojsetu" });
     console.log("Connected to MongoDB database:", mongoose.connection.name);
     return true;
   } catch (error) {
