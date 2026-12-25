@@ -8,7 +8,7 @@
   --bg-page: #f4f6fb;         /* Crisp Ivory / Cool Pearl */
   --bg-surface: #ffffff;      /* Pure White cards & panels */
   --bg-subtle: #eef2f8;       /* Soft Slate-Blue tint */
-  --bg-navbar: #0f172a;       /* Deep Royal Navy navbar */
+  --bg-navbar: #080d1a;       /* Deep Royal Navy matching logo */
 
   --text-primary: #0f172a;    /* Rich Navy-Black text */
   --text-secondary: #475569;  /* Slate Grey secondary text */
@@ -150,7 +150,7 @@ img {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 74px;
+  height: 80px;
 }
 
 .brand {
@@ -164,10 +164,10 @@ img {
 
 .brand img {
   width: auto;
-  height: 54px;
-  border-radius: 6px;
+  height: 64px;
   object-fit: contain;
   display: block;
+  mix-blend-mode: lighten;
 }
 
 .nav-links {
