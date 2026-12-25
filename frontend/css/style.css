@@ -212,75 +212,116 @@ img {
   gap: 0.5rem;
 }
 
-/* Sun & Moon Theme Switch */
+/* Animated Pill-Shaped Sun & Moon Theme Switch */
 .theme-switch {
   position: relative;
   display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  width: 58px;
-  height: 30px;
-  padding: 0 6px;
+  width: 64px;
+  height: 32px;
+  padding: 0;
   border-radius: 999px;
-  background-color: #172554;
-  border: 1.5px solid rgba(212, 175, 55, 0.55);
+  background: linear-gradient(135deg, #f3f5fb 0%, #dbeafe 100%);
+  border: 1.5px solid #23428c;
   cursor: pointer;
-  transition: background-color 0.25s ease, border-color 0.25s ease;
+  overflow: hidden;
+  transition: background 0.35s ease, border-color 0.35s ease;
 }
 
 .theme-switch:focus-visible {
-  outline: 2px solid var(--green-accent);
+  outline: 2px solid #d9b52f;
   outline-offset: 2px;
 }
 
-.theme-switch-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1;
-  transition: color 0.25s ease, opacity 0.25s ease, transform 0.25s ease;
-}
-
-.theme-icon-sun {
-  color: #f5c542;
+/* Subtle white clouds in Light Mode */
+.theme-sky-clouds {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 8px;
+  background: #ffffff;
+  border-radius: 999px;
+  box-shadow: -5px 2px 0 1px #ffffff, 4px -3px 0 0px rgba(255, 255, 255, 0.9);
   opacity: 1;
+  transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
-.theme-icon-moon {
-  color: #94a3b8;
-  opacity: 0.55;
+/* Small decorative stars in Dark Mode */
+.theme-sky-stars {
+  position: absolute;
+  left: 10px;
+  top: 9px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 7px 5px 0 0.5px #d9b52f, 2px 11px 0 0px #ffffff, 11px -2px 0 0px rgba(255, 255, 255, 0.85);
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
+/* Circular sliding thumb (Sun in Light, Moon in Dark) */
 .theme-switch-thumb {
   position: absolute;
   top: 3px;
   left: 3px;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  background-color: #f5c542;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
-  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.25s ease;
+  background-color: #d9b52f;
+  box-shadow: 0 2px 6px rgba(16, 27, 50, 0.35), 0 0 8px rgba(217, 181, 47, 0.45);
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.thumb-moon-craters {
+  position: absolute;
+  top: 5px;
+  left: 6px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(35, 66, 140, 0.28);
+  box-shadow: 7px 6px 0 -1px rgba(35, 66, 140, 0.22), 2px 9px 0 -1.5px rgba(35, 66, 140, 0.22);
+  opacity: 0;
+  transition: opacity 0.25s ease;
 }
 
 [data-theme="dark"] .theme-switch {
-  background-color: #1e293b;
-  border-color: #93c5fd;
+  background: linear-gradient(135deg, #101b32 0%, #23428c 100%);
+  border-color: #d9b52f;
+}
+
+[data-theme="dark"] .theme-sky-clouds {
+  opacity: 0;
+  transform: translateY(-50%) translateX(8px);
+}
+
+[data-theme="dark"] .theme-sky-stars {
+  opacity: 1;
+  transform: scale(1);
 }
 
 [data-theme="dark"] .theme-switch-thumb {
-  transform: translateX(28px);
-  background-color: #e2e8f0;
+  transform: translateX(32px);
+  background-color: #f3f5fb;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5), inset -3px -2px 0 rgba(35, 66, 140, 0.15);
 }
 
-[data-theme="dark"] .theme-icon-sun {
-  color: #94a3b8;
-  opacity: 0.5;
-}
-
-[data-theme="dark"] .theme-icon-moon {
-  color: #f8fafc;
+[data-theme="dark"] .thumb-moon-craters {
   opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-switch,
+  .theme-sky-clouds,
+  .theme-sky-stars,
+  .theme-switch-thumb,
+  .thumb-moon-craters {
+    transition: none;
+  }
 }
 
 .hamburger {
