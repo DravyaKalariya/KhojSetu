@@ -8,7 +8,7 @@
   --bg-page: #f4f6fb;         /* Crisp Ivory / Cool Pearl */
   --bg-surface: #ffffff;      /* Pure White cards & panels */
   --bg-subtle: #eef2f8;       /* Soft Slate-Blue tint */
-  --bg-navbar: #080d1a;       /* Deep Royal Navy matching logo */
+  --bg-navbar: #0d1526;       /* Deep Midnight Navy Blue */
 
   --text-primary: #0f172a;    /* Rich Navy-Black text */
   --text-secondary: #475569;  /* Slate Grey secondary text */
@@ -46,7 +46,7 @@
   --bg-page: #090d16;
   --bg-surface: #111827;
   --bg-subtle: #1e293b;
-  --bg-navbar: #060911;
+  --bg-navbar: #0d1526;
 
   --text-primary: #f8fafc;
   --text-secondary: #cbd5e1;
@@ -1054,12 +1054,16 @@ textarea.form-control {
 
 /* 15. Footer */
 .footer {
-  background-color: var(--bg-surface);
-  border-top: 1px solid var(--border-color);
-  padding: 1.75rem 0;
+  background-color: var(--bg-navbar);
+  border-top: 2px solid var(--green-accent);
+  padding: 1.85rem 0;
   margin-top: auto;
-  color: var(--text-secondary);
-  font-size: 0.88rem;
+  color: #cbd5e1;
+  font-size: 0.9rem;
+}
+
+.footer strong {
+  color: var(--green-accent);
 }
 
 .footer-content {
