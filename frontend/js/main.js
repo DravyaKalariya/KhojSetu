@@ -172,7 +172,7 @@ function applyTheme(theme) {
   document.documentElement.setAttribute("data-theme", theme);
   var btn = document.getElementById("themeToggleBtn");
   if (btn) {
-    btn.textContent = theme === "dark" ? "Light Mode" : "Dark Mode";
+    btn.setAttribute("aria-checked", theme === "dark" ? "true" : "false");
   }
 }
 
