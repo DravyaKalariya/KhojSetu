@@ -1,27 +1,27 @@
 /* ==========================================================================
-   KhojSetu - College Campus Lost & Found Stylesheet
-   Color Palette: Forest Green, White, Soft Beige, Dark Grey
+   KhojSetu - Royal & Professional Campus Lost & Found Stylesheet
+   Palette: Royal Navy, Champagne Gold, Crisp Ivory & Slate Grey
    ========================================================================== */
 
 /* 1. CSS Variables (Light & Dark Themes) */
 :root {
-  --bg-page: #f7f4eb;         /* Soft Beige background */
-  --bg-surface: #ffffff;      /* Crisp White cards & panels */
-  --bg-subtle: #ede8d9;       /* Warm Beige subtle surface */
-  --bg-navbar: #1b4332;       /* Deep Forest Green navbar */
+  --bg-page: #f4f6fb;         /* Crisp Ivory / Cool Pearl */
+  --bg-surface: #ffffff;      /* Pure White cards & panels */
+  --bg-subtle: #eef2f8;       /* Soft Slate-Blue tint */
+  --bg-navbar: #0f172a;       /* Deep Royal Navy navbar */
 
-  --text-primary: #1f2933;    /* Dark Grey main text */
-  --text-secondary: #4b5563;  /* Muted Grey secondary text */
+  --text-primary: #0f172a;    /* Rich Navy-Black text */
+  --text-secondary: #475569;  /* Slate Grey secondary text */
   --text-on-green: #ffffff;
 
-  --green-dark: #1b4332;      /* Primary Forest Green */
-  --green-mid: #2d6a4f;       /* Hover / Accent Green */
-  --green-light: #d8f3dc;     /* Soft Mint highlight */
-  --green-accent: #40916c;
+  --green-dark: #172554;      /* Primary Royal Indigo/Navy */
+  --green-mid: #1e3a8a;       /* Hover Royal Blue */
+  --green-light: #fef3c7;     /* Champagne Gold highlight */
+  --green-accent: #d4af37;    /* Royal Gold accent */
 
-  --border-color: #dfd9c8;
-  --shadow-sm: 0 2px 8px rgba(27, 67, 50, 0.06);
-  --shadow-md: 0 8px 24px rgba(27, 67, 50, 0.1);
+  --border-color: #dbe3ef;
+  --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 12px 30px rgba(15, 23, 42, 0.09);
   --radius-sm: 8px;
   --radius-md: 14px;
   --radius-lg: 20px;
@@ -29,8 +29,8 @@
   /* Status Colors */
   --status-lost-bg: #fee2e2;
   --status-lost-text: #991b1b;
-  --status-found-bg: #d8f3dc;
-  --status-found-text: #1b4332;
+  --status-found-bg: #dcfce7;
+  --status-found-text: #166534;
   --status-claimed-bg: #fef3c7;
   --status-claimed-text: #92400e;
   --status-returned-bg: #e0e7ff;
@@ -38,23 +38,26 @@
 
   --danger: #dc2626;
   --danger-hover: #b91c1c;
-  --transition: 0.2s ease;
+  --transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* Dark Mode Theme Overrides */
 [data-theme="dark"] {
-  --bg-page: #111815;
-  --bg-surface: #1b2420;
-  --bg-subtle: #24302a;
-  --bg-navbar: #0f291e;
+  --bg-page: #090d16;
+  --bg-surface: #111827;
+  --bg-subtle: #1e293b;
+  --bg-navbar: #060911;
 
-  --text-primary: #f3f4f6;
+  --text-primary: #f8fafc;
   --text-secondary: #cbd5e1;
-  --border-color: #2f3e36;
+  --border-color: #273449;
 
-  --green-light: #1e3a2b;
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --green-dark: #1e3a8a;
+  --green-mid: #2563eb;
+  --green-light: #2a220c;
+  --green-accent: #e5c158;
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.55);
 
   --status-lost-bg: #451a1a;
   --status-lost-text: #fca5a5;
@@ -140,6 +143,7 @@ img {
   top: 0;
   z-index: 100;
   box-shadow: var(--shadow-sm);
+  border-bottom: 2px solid var(--green-accent);
 }
 
 .nav-container {
@@ -196,8 +200,8 @@ img {
 
 .nav-links a.active {
   background-color: var(--green-accent);
-  color: #ffffff;
-  font-weight: 600;
+  color: #0f172a;
+  font-weight: 700;
 }
 
 .nav-actions {
@@ -438,10 +442,10 @@ img {
 
 /* 7. Dashboard */
 .welcome-banner {
-  background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 65%, #172554 100%);
   color: #ffffff;
   border-radius: var(--radius-lg);
-  padding: 2rem;
+  padding: 2.1rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -449,6 +453,7 @@ img {
   gap: 1.25rem;
   margin-bottom: 2rem;
   box-shadow: var(--shadow-md);
+  border-bottom: 3px solid var(--green-accent);
 }
 
 .welcome-banner h1 {
@@ -496,12 +501,19 @@ img {
 .stat-card {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-color);
+  border-top: 3px solid var(--green-accent);
   border-radius: var(--radius-md);
   padding: 1.35rem;
   box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
 }
 
 .stat-label {

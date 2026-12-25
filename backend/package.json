@@ -5,8 +5,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "seed-admin": "node scripts/createAdmin.js",
-    "seed-sample": "node scripts/seedSampleData.js"
+    "seed-admin": "node scripts/createAdmin.js"
   },
   "dependencies": {
     "bcrypt": "^5.1.1",
