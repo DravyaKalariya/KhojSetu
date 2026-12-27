@@ -110,6 +110,26 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
+  var resendOtpBtn = document.getElementById("resendOtpBtn");
+  if (resendOtpBtn) {
+    resendOtpBtn.addEventListener("click", async function () {
+      resendOtpBtn.disabled = true;
+      try {
+        var res = await apiRequest("/api/auth/resend-login-otp", {
+          method: "POST",
+          body: JSON.stringify({ email: pendingOtpEmail })
+        });
+        showToast(res.message || "OTP sent successfully. Please check your email.", "success");
+      } catch (error) {
+        showToast(error.message, "error");
+      } finally {
+        setTimeout(function () {
+          resendOtpBtn.disabled = false;
+        }, 60000);
+      }
+    });
+  }
+
   // Handle Student Registration Form
   if (registerForm) {
     registerForm.addEventListener("submit", async function (event) {

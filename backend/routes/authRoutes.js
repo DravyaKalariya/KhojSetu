@@ -5,10 +5,13 @@
 const express = require("express");
 const router = express.Router();
 const authController = require("../controllers/authController");
+const { rateLimitAuth } = require("../middleware/authMiddleware");
 
 router.post("/register", authController.register);
-router.post("/login", authController.login);
-router.post("/verify-otp", authController.verifyOtp);
+router.post("/login", rateLimitAuth, authController.login);
+router.post("/verify-login-otp", rateLimitAuth, authController.verifyLoginOtp);
+router.post("/verify-otp", rateLimitAuth, authController.verifyLoginOtp);
+router.post("/resend-login-otp", rateLimitAuth, authController.resendLoginOtp);
 router.post("/logout", authController.logout);
 router.get("/me", authController.getCurrentUser);
 
