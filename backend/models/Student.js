@@ -38,6 +38,14 @@ const studentSchema = new mongoose.Schema(
       type: String,
       enum: ["student", "admin"],
       default: "student"
+    },
+    login_otp_hash: {
+      type: String,
+      default: null
+    },
+    login_otp_expires: {
+      type: Date,
+      default: null
     }
   },
   {

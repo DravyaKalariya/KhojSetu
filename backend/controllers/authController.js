@@ -2,8 +2,10 @@
 // controllers/authController.js - Registration, Login, Logout & Session (MongoDB)
 // ============================================================================
 
+const crypto = require("crypto");
 const bcrypt = require("bcrypt");
 const Student = require("../models/Student");
+const { sendLoginOtpEmail } = require("../utils/mailer");
 
 // POST /api/auth/register
 async function register(req, res) {
@@ -94,7 +96,59 @@ async function login(req, res) {
       return res.status(401).json({ error: "Invalid Student ID/Email or password." });
     }
 
-    // Store safe user info in session (never store password_hash in session)
+    // Generate a secure 6-digit OTP, hash it, and store with 5-minute expiry
+    const otp = String(crypto.randomInt(100000, 1000000));
+    user.login_otp_hash = await bcrypt.hash(otp, 10);
+    user.login_otp_expires = new Date(Date.now() + 5 * 60 * 1000);
+    await user.save();
+
+    const mailResult = await sendLoginOtpEmail(user.email, user.name, otp);
+
+    res.json({
+      otpRequired: true,
+      email: user.email,
+      message: mailResult.devFallback
+        ? "OTP generated (check backend console in dev mode)."
+        : "6-digit OTP sent to your registered email."
+    });
+  } catch (error) {
+    console.error("Login error:", error.message);
+    res.status(500).json({ error: "Login failed due to a server error." });
+  }
+}
+
+// POST /api/auth/verify-otp
+async function verifyOtp(req, res) {
+  try {
+    const email = (req.body.email || "").trim().toLowerCase();
+    const otp = (req.body.otp || "").trim();
+
+    if (!email || !/^\d{6}$/.test(otp)) {
+      return res.status(400).json({ error: "Please enter a valid 6-digit OTP." });
+    }
+
+    const user = await Student.findOne({ email: email });
+    if (!user || !user.login_otp_hash || !user.login_otp_expires) {
+      return res.status(400).json({ error: "No pending OTP found. Please log in again." });
+    }
+
+    if (user.login_otp_expires < new Date()) {
+      user.login_otp_hash = null;
+      user.login_otp_expires = null;
+      await user.save();
+      return res.status(401).json({ error: "OTP has expired. Please log in again." });
+    }
+
+    const isOtpValid = await bcrypt.compare(otp, user.login_otp_hash);
+    if (!isOtpValid) {
+      return res.status(401).json({ error: "Invalid OTP. Please check and try again." });
+    }
+
+    // Clear OTP after successful verification
+    user.login_otp_hash = null;
+    user.login_otp_expires = null;
+    await user.save();
+
     const userSessionData = {
       id: user._id.toString(),
       name: user.name,
@@ -111,8 +165,8 @@ async function login(req, res) {
       user: userSessionData
     });
   } catch (error) {
-    console.error("Login error:", error.message);
-    res.status(500).json({ error: "Login failed due to a server error." });
+    console.error("Verify OTP error:", error.message);
+    res.status(500).json({ error: "OTP verification failed." });
   }
 }
 
@@ -138,6 +192,7 @@ function getCurrentUser(req, res) {
 module.exports = {
   register,
   login,
+  verifyOtp,
   logout,
   getCurrentUser
 };
