@@ -21,10 +21,16 @@ document.addEventListener("DOMContentLoaded", function () {
 
   // Handle Login Form (Student ID / Email + Password)
   if (loginForm) {
+    var identifierInput = document.getElementById("identifier");
+    var savedIdentifier = localStorage.getItem("khojsetu_saved_identifier");
+    if (identifierInput && savedIdentifier && !identifierInput.value) {
+      identifierInput.value = savedIdentifier;
+    }
+
     loginForm.addEventListener("submit", async function (event) {
       event.preventDefault();
 
-      var identifier = document.getElementById("identifier").value.trim();
+      var identifier = identifierInput.value.trim();
       var password = document.getElementById("loginPassword").value;
 
       if (!identifier || !password) {
@@ -42,6 +48,7 @@ document.addEventListener("DOMContentLoaded", function () {
           body: JSON.stringify({ identifier: identifier, password: password })
         });
 
+        localStorage.setItem("khojsetu_saved_identifier", identifier);
         showToast("Login successful! Redirecting...", "success");
         setTimeout(function () {
           window.location.href = data.redirectTo || (data.user.role === "admin" ? "admin.html" : "dashboard.html");

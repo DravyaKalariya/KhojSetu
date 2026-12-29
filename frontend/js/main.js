@@ -50,7 +50,9 @@ async function apiRequest(endpoint, options) {
   }
 
   if (!response.ok) {
-    throw new Error(data.error || "Request failed with status " + response.status);
+    var err = new Error(data.error || "Request failed with status " + response.status);
+    err.status = response.status;
+    throw err;
   }
 
   return data;
@@ -176,6 +178,50 @@ function applyTheme(theme) {
   }
 }
 
+function switchThemeWithAnimation(nextTheme, triggerEl) {
+  var prefersReduced =
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function commitTheme() {
+    localStorage.setItem("khojsetu_theme", nextTheme);
+    applyTheme(nextTheme);
+  }
+
+  if (document.startViewTransition && !prefersReduced && triggerEl) {
+    var rect = triggerEl.getBoundingClientRect();
+    var x = rect.left + rect.width / 2;
+    var y = rect.top + rect.height / 2;
+    var endRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    );
+
+    var transition = document.startViewTransition(commitTheme);
+    transition.ready.then(function () {
+      document.documentElement.animate(
+        {
+          clipPath: [
+            "circle(0px at " + x + "px " + y + "px)",
+            "circle(" + endRadius + "px at " + x + "px " + y + "px)"
+          ]
+        },
+        {
+          duration: 550,
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+          pseudoElement: "::view-transition-new(root)"
+        }
+      );
+    });
+    return;
+  }
+
+  document.documentElement.classList.add("theme-transitioning");
+  commitTheme();
+  setTimeout(function () {
+    document.documentElement.classList.remove("theme-transitioning");
+  }, 450);
+}
+
 // Load Dashboard Stats & Recent Items
 async function initDashboardPage() {
   var welcomeEl = document.getElementById("welcomeStudentName");
@@ -264,8 +310,7 @@ document.addEventListener("DOMContentLoaded", function () {
   if (themeBtn) {
     themeBtn.addEventListener("click", function () {
       var nextTheme = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      localStorage.setItem("khojsetu_theme", nextTheme);
-      applyTheme(nextTheme);
+      switchThemeWithAnimation(nextTheme, themeBtn);
     });
   }
 

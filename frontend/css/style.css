@@ -225,7 +225,41 @@ img {
   border: 1.5px solid #23428c;
   cursor: pointer;
   overflow: hidden;
-  transition: background 0.35s ease, border-color 0.35s ease;
+  transition: background 0.35s ease, border-color 0.35s ease, transform 0.2s ease, box-shadow 0.3s ease;
+}
+
+.theme-switch:hover {
+  transform: scale(1.06);
+  box-shadow: 0 0 14px rgba(217, 181, 47, 0.45);
+}
+
+/* Stylish circular View Transition & smooth fallback for Light <-> Dark mode */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+html.theme-transitioning,
+html.theme-transitioning body,
+html.theme-transitioning .navbar,
+html.theme-transitioning .login-card,
+html.theme-transitioning .form-card,
+html.theme-transitioning .stat-card,
+html.theme-transitioning .item-card,
+html.theme-transitioning .step-card,
+html.theme-transitioning .help-card,
+html.theme-transitioning .modal,
+html.theme-transitioning .form-control,
+html.theme-transitioning .btn {
+  transition: background-color 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.42s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 .theme-switch:focus-visible {

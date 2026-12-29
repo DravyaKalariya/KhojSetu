@@ -7,6 +7,7 @@ const path = require("path");
 const express = require("express");
 const cors = require("cors");
 const session = require("express-session");
+const { MongoStore } = require("connect-mongo");
 require("dotenv").config();
 
 const { connectDB, mongoose } = require("./config/db");
@@ -52,21 +53,32 @@ app.use(
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// 3. Configure Server-Side Sessions
-app.use(
-  session({
-    name: "khojsetu.sid",
-    secret: process.env.SESSION_SECRET || "khojsetu_dev_secret",
-    resave: false,
-    saveUninitialized: false,
-    cookie: {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: isProduction,
-      maxAge: 1000 * 60 * 60 * 24 // 24 hours
-    }
-  })
-);
+// 3. Configure Server-Side Sessions (persisted in MongoDB for 30 days)
+const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30;
+const sessionConfig = {
+  name: "khojsetu.sid",
+  secret: process.env.SESSION_SECRET || "khojsetu_dev_secret",
+  resave: false,
+  saveUninitialized: false,
+  rolling: true,
+  cookie: {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: isProduction,
+    maxAge: 1000 * SESSION_TTL_SECONDS // 30 days
+  }
+};
+
+if (process.env.MONGODB_URI) {
+  sessionConfig.store = MongoStore.create({
+    mongoUrl: process.env.MONGODB_URI,
+    dbName: "khojsetu",
+    collectionName: "sessions",
+    ttl: SESSION_TTL_SECONDS
+  });
+}
+
+app.use(session(sessionConfig));
 
 // 4. Ensure uploads directory exists and serve uploaded item images + static frontend
 const uploadsDir = path.join(__dirname, "uploads");
