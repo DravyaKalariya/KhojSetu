@@ -94,6 +94,7 @@ async function login(req, res) {
       return res.status(401).json({ error: "Invalid Student ID/Email or password." });
     }
 
+    // Store safe user info in session (never store password_hash in session)
     const userSessionData = {
       id: user._id.toString(),
       name: user.name,
@@ -107,12 +108,11 @@ async function login(req, res) {
 
     res.json({
       message: "Login successful.",
-      user: userSessionData,
-      redirectTo: user.role === "admin" ? "admin.html" : "dashboard.html"
+      user: userSessionData
     });
   } catch (error) {
     console.error("Login error:", error.message);
-    res.status(500).json({ error: "Login failed. Please try again." });
+    res.status(500).json({ error: "Login failed due to a server error." });
   }
 }
 
