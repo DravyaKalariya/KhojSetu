@@ -21,7 +21,7 @@ function requireAdmin(req, res, next) {
   next();
 }
 
-// Simple in-memory rate limiter for login & OTP endpoints (max 20 requests / 15 min per IP)
+// Simple in-memory rate limiter for login endpoint (max 20 requests / 15 min per IP)
 const authAttempts = new Map();
 
 function rateLimitAuth(req, res, next) {

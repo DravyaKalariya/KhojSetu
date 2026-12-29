@@ -19,11 +19,7 @@ document.addEventListener("DOMContentLoaded", function () {
       });
   }
 
-  // Handle Login Form (Step 1: Credentials -> Step 2: Email OTP)
-  var pendingOtpEmail = "";
-  var otpForm = document.getElementById("otpForm");
-  var backToLoginBtn = document.getElementById("backToLoginBtn");
-
+  // Handle Login Form (Student ID / Email + Password)
   if (loginForm) {
     loginForm.addEventListener("submit", async function (event) {
       event.preventDefault();
@@ -38,7 +34,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
       var submitBtn = document.getElementById("loginSubmitBtn");
       submitBtn.disabled = true;
-      submitBtn.textContent = "Sending OTP...";
+      submitBtn.textContent = "Logging in...";
 
       try {
         var data = await apiRequest("/api/auth/login", {
@@ -46,86 +42,14 @@ document.addEventListener("DOMContentLoaded", function () {
           body: JSON.stringify({ identifier: identifier, password: password })
         });
 
-        if (data.otpRequired && otpForm) {
-          pendingOtpEmail = data.email;
-          loginForm.classList.add("hidden");
-          otpForm.classList.remove("hidden");
-          document.getElementById("otpSentInfo").textContent =
-            "Enter the 6-digit OTP sent to " + data.email + ".";
-          showToast(data.message, "success");
-          submitBtn.disabled = false;
-          submitBtn.textContent = "Login";
-          return;
-        }
-
         showToast("Login successful! Redirecting...", "success");
         setTimeout(function () {
-          window.location.href = data.user.role === "admin" ? "admin.html" : "dashboard.html";
+          window.location.href = data.redirectTo || (data.user.role === "admin" ? "admin.html" : "dashboard.html");
         }, 450);
       } catch (error) {
         showToast(error.message, "error");
         submitBtn.disabled = false;
         submitBtn.textContent = "Login";
-      }
-    });
-  }
-
-  if (otpForm) {
-    otpForm.addEventListener("submit", async function (event) {
-      event.preventDefault();
-
-      var otp = document.getElementById("otpInput").value.trim();
-      if (!/^\d{6}$/.test(otp)) {
-        showToast("Please enter a valid 6-digit OTP.", "error");
-        return;
-      }
-
-      var otpBtn = document.getElementById("otpSubmitBtn");
-      otpBtn.disabled = true;
-      otpBtn.textContent = "Verifying...";
-
-      try {
-        var data = await apiRequest("/api/auth/verify-otp", {
-          method: "POST",
-          body: JSON.stringify({ email: pendingOtpEmail, otp: otp })
-        });
-
-        showToast("Login successful! Redirecting...", "success");
-        setTimeout(function () {
-          window.location.href = data.user.role === "admin" ? "admin.html" : "dashboard.html";
-        }, 450);
-      } catch (error) {
-        showToast(error.message, "error");
-        otpBtn.disabled = false;
-        otpBtn.textContent = "Verify OTP & Login";
-      }
-    });
-  }
-
-  if (backToLoginBtn && otpForm && loginForm) {
-    backToLoginBtn.addEventListener("click", function () {
-      otpForm.classList.add("hidden");
-      loginForm.classList.remove("hidden");
-      document.getElementById("otpInput").value = "";
-    });
-  }
-
-  var resendOtpBtn = document.getElementById("resendOtpBtn");
-  if (resendOtpBtn) {
-    resendOtpBtn.addEventListener("click", async function () {
-      resendOtpBtn.disabled = true;
-      try {
-        var res = await apiRequest("/api/auth/resend-login-otp", {
-          method: "POST",
-          body: JSON.stringify({ email: pendingOtpEmail })
-        });
-        showToast(res.message || "OTP sent successfully. Please check your email.", "success");
-      } catch (error) {
-        showToast(error.message, "error");
-      } finally {
-        setTimeout(function () {
-          resendOtpBtn.disabled = false;
-        }, 60000);
       }
     });
   }
