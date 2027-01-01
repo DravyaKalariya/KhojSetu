@@ -68,7 +68,7 @@ async function fetchAndRenderItems() {
       var claimBtnHtml = "";
       if (currentPageType === "found" && item.status !== "Returned") {
         claimBtnHtml =
-          '<button type="button" class="btn btn-primary btn-sm claim-btn" data-id="' + item.id + '" data-name="' + escapeHtml(item.item_name) + '">Claim Item</button>';
+          '<button type="button" class="btn btn-primary btn-sm claim-btn" data-id="' + item.id + '" data-name="' + escapeHtml(item.item_name) + '" data-finder="' + escapeHtml(item.reporter_name) + '" data-phone="' + escapeHtml(item.reporter_phone || "") + '">Contact Finder</button>';
       }
 
       card.innerHTML =
@@ -112,7 +112,12 @@ function attachItemCardEvents() {
   var claimBtns = document.querySelectorAll(".claim-btn");
   for (var j = 0; j < claimBtns.length; j++) {
     claimBtns[j].addEventListener("click", function () {
-      openClaimModal(this.getAttribute("data-id"), this.getAttribute("data-name"));
+      openClaimModal(
+        this.getAttribute("data-id"),
+        this.getAttribute("data-name"),
+        this.getAttribute("data-finder"),
+        this.getAttribute("data-phone")
+      );
     });
   }
 }
@@ -150,12 +155,24 @@ async function openDetailsModal(itemId) {
   }
 }
 
-function openClaimModal(itemId, itemName) {
+function openClaimModal(itemId, itemName, finderName, finderPhone) {
   var modal = document.getElementById("claimModal");
   if (!modal || !currentUser) return;
 
   activeClaimItemId = itemId;
-  document.getElementById("claimItemTitle").textContent = "Claim: " + itemName + " (#" + itemId + ")";
+  document.getElementById("claimItemTitle").textContent = "Contact Finder: " + itemName;
+
+  var infoBox = document.getElementById("finderContactInfo");
+  if (infoBox) {
+    var phoneLine = finderPhone
+      ? "<br><strong>Finder Phone:</strong> " + escapeHtml(finderPhone)
+      : "<br><strong>Finder Phone:</strong> Hidden until finder accepts your request";
+    infoBox.innerHTML =
+      "<strong>Finder:</strong> " + escapeHtml(finderName || "Student") +
+      phoneLine +
+      "<br><small>Describe identifying features below so the finder can verify ownership.</small>";
+  }
+
   document.getElementById("claimStudentName").value = currentUser.name;
   document.getElementById("claimStudentId").value = currentUser.student_id;
   document.getElementById("claimContact").value = currentUser.phone || "";

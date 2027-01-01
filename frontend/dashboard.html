@@ -21,7 +21,7 @@
         <li><a href="found.html">Found Items</a></li>
         <li><a href="report.html">Report Item</a></li>
         <li><a href="my-reports.html">My Reports</a></li>
-        <li><a href="my-claims.html">My Claims</a></li>
+        <li><a href="my-claims.html">My Item Requests</a></li>
         <li><a href="help.html">Help</a></li>
         <li id="adminNavSlot" class="hidden"><a href="admin-dashboard.html">Admin</a></li>
         <li><button type="button" id="logoutBtn" class="nav-btn">Logout</button></li>
@@ -78,6 +78,21 @@
           <div class="loading-box" style="grid-column: 1 / -1;">
             <div class="loading-spinner"></div>
             <span>Loading recent items...</span>
+          </div>
+        </div>
+      </section>
+
+      <section style="margin-top: 2.25rem;">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Requests for My Found Items</h2>
+            <p class="section-subtitle">Review ownership explanations from students contacting you about items you found.</p>
+          </div>
+        </div>
+        <div class="reports-list" id="incomingRequestsList">
+          <div class="loading-box">
+            <div class="loading-spinner"></div>
+            <span>Loading incoming requests...</span>
           </div>
         </div>
       </section>

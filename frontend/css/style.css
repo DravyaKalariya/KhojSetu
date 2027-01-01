@@ -1347,7 +1347,21 @@ textarea.form-control {
   color: var(--status-found-text);
 }
 
-.badge-rejected {
+.badge-rejected,
+.badge-declined {
   background-color: var(--status-lost-bg);
   color: var(--status-lost-text);
+}
+
+.badge-available,
+.badge-accepted,
+.badge-completed {
+  background-color: var(--status-found-bg);
+  color: var(--status-found-text);
+}
+
+.badge-contacted,
+.badge-ready {
+  background-color: var(--status-claimed-bg);
+  color: var(--status-claimed-text);
 }

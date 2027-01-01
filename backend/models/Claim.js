@@ -23,8 +23,13 @@ const claimSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ["Pending", "Approved", "Rejected"],
+      enum: ["Pending", "Accepted", "Declined", "Ready for Collection", "Completed", "Cancelled", "Approved", "Rejected"],
       default: "Pending"
+    },
+    finder_response: {
+      type: String,
+      default: null,
+      trim: true
     },
     admin_response: {
       type: String,

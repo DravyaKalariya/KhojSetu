@@ -19,7 +19,7 @@ const VALID_CATEGORIES = [
   "Others"
 ];
 
-const VALID_STATUSES = ["Lost", "Found", "Claimed", "Returned"];
+const VALID_STATUSES = ["Lost", "Found", "Available", "Contacted", "Ready for Collection", "Claimed", "Returned"];
 
 function deleteUploadedFile(imagePath) {
   if (!imagePath) return;
@@ -30,6 +30,7 @@ function deleteUploadedFile(imagePath) {
 // Format MongoDB Item document into clean JSON for frontend
 function formatItem(doc) {
   const reporter = doc.reported_by && doc.reported_by.name ? doc.reported_by : null;
+  const showPhone = Boolean(doc.show_phone);
   return {
     id: doc._id.toString(),
     item_name: doc.item_name,
@@ -41,9 +42,11 @@ function formatItem(doc) {
     description: doc.description,
     collection_location: doc.collection_location,
     status: doc.status,
+    show_phone: showPhone,
     reported_by: reporter ? reporter._id.toString() : doc.reported_by.toString(),
     reporter_name: reporter ? reporter.name : "",
     reporter_student_id: reporter ? reporter.student_id : "",
+    reporter_phone: showPhone && reporter && reporter.phone ? reporter.phone : null,
     created_at: doc.createdAt
   };
 }
@@ -60,6 +63,10 @@ async function getItems(req, res) {
 
     if (type === "lost" || type === "found") {
       filter.type = type;
+      if (type === "found") {
+        // Exclude returned items from available Found Items listing
+        filter.status = { $ne: "Returned" };
+      }
     }
     if (search) {
       filter.item_name = { $regex: search, $options: "i" };
@@ -72,7 +79,7 @@ async function getItems(req, res) {
     }
 
     const docs = await Item.find(filter)
-      .populate("reported_by", "name student_id")
+      .populate("reported_by", "name student_id phone")
       .sort({ item_date: sortDir, createdAt: sortDir });
 
     res.json({ items: docs.map(formatItem) });
@@ -105,7 +112,7 @@ async function getItemById(req, res) {
       return res.status(400).json({ error: "Invalid item ID." });
     }
 
-    const doc = await Item.findById(itemId).populate("reported_by", "name student_id");
+    const doc = await Item.findById(itemId).populate("reported_by", "name student_id phone");
     if (!doc) {
       return res.status(404).json({ error: "Item not found." });
     }
@@ -144,7 +151,8 @@ async function createItem(req, res) {
     }
 
     const imagePath = req.file ? "/uploads/" + req.file.filename : null;
-    const defaultStatus = type === "found" ? "Found" : "Lost";
+    const defaultStatus = type === "found" ? "Available" : "Lost";
+    const showPhone = req.body.show_phone === "true" || req.body.show_phone === true;
 
     const created = await Item.create({
       item_name: itemName,
@@ -156,6 +164,7 @@ async function createItem(req, res) {
       description: description,
       collection_location: type === "found" ? collectionLocation : null,
       status: defaultStatus,
+      show_phone: showPhone,
       reported_by: req.session.user.id
     });
 
@@ -225,6 +234,9 @@ async function updateItem(req, res) {
     existingItem.item_date = itemDate;
     existingItem.description = description;
     existingItem.collection_location = type === "found" ? collectionLocation : null;
+    if (req.body.show_phone !== undefined) {
+      existingItem.show_phone = req.body.show_phone === "true" || req.body.show_phone === true;
+    }
 
     await existingItem.save();
     res.json({ message: "Report updated successfully." });

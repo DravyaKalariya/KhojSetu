@@ -84,12 +84,14 @@ function escapeHtml(text) {
 // Status badge helper
 function getStatusBadgeClass(status) {
   if (status === "Lost") return "badge-lost";
-  if (status === "Found") return "badge-found";
-  if (status === "Claimed") return "badge-claimed";
+  if (status === "Found" || status === "Available") return "badge-available";
+  if (status === "Claimed" || status === "Contacted") return "badge-contacted";
+  if (status === "Ready for Collection") return "badge-ready";
   if (status === "Returned") return "badge-returned";
   if (status === "Pending") return "badge-pending";
-  if (status === "Approved") return "badge-approved";
-  if (status === "Rejected") return "badge-rejected";
+  if (status === "Approved" || status === "Accepted") return "badge-accepted";
+  if (status === "Completed") return "badge-completed";
+  if (status === "Rejected" || status === "Declined") return "badge-declined";
   return "badge-found";
 }
 
@@ -278,6 +280,96 @@ async function initDashboardPage() {
       grid.appendChild(card);
     }
   } catch (error) {
+    showToast(error.message, "error");
+  }
+
+  loadIncomingFinderRequests();
+}
+
+// Load "Requests for My Found Items" on dashboard.html
+async function loadIncomingFinderRequests() {
+  var listEl = document.getElementById("incomingRequestsList");
+  if (!listEl) return;
+
+  try {
+    var data = await apiRequest("/api/claims/incoming", { method: "GET" });
+    var requests = data.requests || [];
+    listEl.innerHTML = "";
+
+    if (requests.length === 0) {
+      listEl.innerHTML =
+        '<div class="empty-state">' +
+          '<div class="empty-state-icon">📬</div>' +
+          '<h3>No incoming requests</h3>' +
+          '<p>When another student contacts you about a found item you reported, their request will appear here.</p>' +
+        '</div>';
+      return;
+    }
+
+    for (var i = 0; i < requests.length; i++) {
+      var r = requests[i];
+      var row = document.createElement("div");
+      row.className = "report-row";
+
+      var phoneLine = r.claimant_phone
+        ? '<span><strong>Claimant Phone:</strong> ' + escapeHtml(r.claimant_phone) + '</span>'
+        : "";
+
+      var actionsHtml = "";
+      if (r.status === "Pending") {
+        actionsHtml =
+          '<button type="button" class="btn btn-primary btn-sm finder-action-btn" data-id="' + r.id + '" data-status="Accepted">Accept Contact</button>' +
+          '<button type="button" class="btn btn-danger btn-sm finder-action-btn" data-id="' + r.id + '" data-status="Declined">Decline Request</button>';
+      } else if (r.status === "Accepted") {
+        actionsHtml =
+          '<button type="button" class="btn btn-primary btn-sm finder-action-btn" data-id="' + r.id + '" data-status="Ready for Collection">Ready for Collection</button>' +
+          '<button type="button" class="btn btn-outline btn-sm finder-action-btn" data-id="' + r.id + '" data-status="Completed">Mark Returned</button>';
+      } else if (r.status === "Ready for Collection") {
+        actionsHtml =
+          '<button type="button" class="btn btn-primary btn-sm finder-action-btn" data-id="' + r.id + '" data-status="Completed">Mark Returned</button>';
+      }
+
+      row.innerHTML =
+        '<div class="report-row-info" style="flex: 1;">' +
+          '<h3>' + escapeHtml(r.item_name) + '</h3>' +
+          '<div class="report-row-meta">' +
+            '<span><strong>Claimant:</strong> ' + escapeHtml(r.claimant_name) + ' (' + escapeHtml(r.claimant_student_id) + ')</span>' +
+            phoneLine +
+            '<span><strong>Status:</strong> <span class="badge ' + getStatusBadgeClass(r.status) + '">' + escapeHtml(r.status) + '</span></span>' +
+          '</div>' +
+          '<p style="margin-top: 0.45rem; font-size: 0.9rem; color: var(--text-secondary);">' +
+            '<strong>Ownership Proof:</strong> ' + escapeHtml(r.ownership_details) +
+          '</p>' +
+        '</div>' +
+        '<div class="report-row-actions">' +
+          actionsHtml +
+        '</div>';
+
+      listEl.appendChild(row);
+    }
+
+    var btns = document.querySelectorAll(".finder-action-btn");
+    for (var j = 0; j < btns.length; j++) {
+      btns[j].addEventListener("click", async function () {
+        var reqId = this.getAttribute("data-id");
+        var nextStatus = this.getAttribute("data-status");
+        var reply = window.prompt("Optional message for the student (e.g. collection time/place):", "");
+        if (reply === null) return;
+
+        try {
+          var res = await apiRequest("/api/claims/" + reqId + "/respond", {
+            method: "PATCH",
+            body: JSON.stringify({ status: nextStatus, finder_response: reply })
+          });
+          showToast(res.message, "success");
+          initDashboardPage();
+        } catch (error) {
+          showToast(error.message, "error");
+        }
+      });
+    }
+  } catch (error) {
+    listEl.innerHTML = "";
     showToast(error.message, "error");
   }
 }

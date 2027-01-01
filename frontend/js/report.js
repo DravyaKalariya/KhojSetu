@@ -68,6 +68,8 @@ async function initReportFormPage() {
       document.getElementById("itemDate").value = item.item_date;
       document.getElementById("itemDescription").value = item.description;
       document.getElementById("collectionLocation").value = item.collection_location || "";
+      var showPhoneEl = document.getElementById("showPhoneCheckbox");
+      if (showPhoneEl) showPhoneEl.checked = Boolean(item.show_phone);
 
       if (item.image_path) {
         document.getElementById("imagePreview").src = getItemImageUrl(item.image_path, item.category);
@@ -153,6 +155,8 @@ async function initReportFormPage() {
     formData.append("description", description);
     if (selectedReportType === "found") {
       formData.append("collection_location", collectionLocation);
+      var showPhoneEl = document.getElementById("showPhoneCheckbox");
+      formData.append("show_phone", showPhoneEl && showPhoneEl.checked ? "true" : "false");
     }
 
     if (imageInput.files[0]) {

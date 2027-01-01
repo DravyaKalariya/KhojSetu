@@ -58,8 +58,12 @@ const itemSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ["Lost", "Found", "Claimed", "Returned"],
+      enum: ["Lost", "Found", "Available", "Contacted", "Ready for Collection", "Claimed", "Returned"],
       default: "Lost"
+    },
+    show_phone: {
+      type: Boolean,
+      default: false
     },
     reported_by: {
       type: mongoose.Schema.Types.ObjectId,

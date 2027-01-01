@@ -21,7 +21,7 @@
         <li><a href="found.html" class="active">Found Items</a></li>
         <li><a href="report.html">Report Item</a></li>
         <li><a href="my-reports.html">My Reports</a></li>
-        <li><a href="my-claims.html">My Claims</a></li>
+        <li><a href="my-claims.html">My Item Requests</a></li>
         <li><a href="help.html">Help</a></li>
         <li id="adminNavSlot" class="hidden"><a href="admin-dashboard.html">Admin</a></li>
         <li><button type="button" id="logoutBtn" class="nav-btn">Logout</button></li>
@@ -39,7 +39,7 @@
       <div class="section-header">
         <div>
           <h1 class="section-title">Found Items on Campus</h1>
-          <p class="section-subtitle">Browse found items and submit an ownership claim for admin review.</p>
+          <p class="section-subtitle">Browse available found items and contact the finder directly to verify ownership.</p>
         </div>
         <a href="report.html?type=found" class="btn btn-primary btn-sm">+ Report Found Item</a>
       </div>
@@ -91,12 +91,12 @@
   <div id="claimModal" class="modal-backdrop hidden">
     <div class="modal">
       <div class="modal-header">
-        <h2 id="claimItemTitle">Claim Item</h2>
+        <h2 id="claimItemTitle">Contact Finder</h2>
         <button type="button" id="closeClaimModal" class="modal-close">&times;</button>
       </div>
 
-      <div class="demo-note" style="margin-top: 0; margin-bottom: 1rem;">
-        <strong>Privacy Notice:</strong> Your identifying details are kept private and reviewed only by authorized campus administrators.
+      <div id="finderContactInfo" class="demo-note" style="margin-top: 0; margin-bottom: 1rem;">
+        Loading finder contact details...
       </div>
 
       <form id="claimForm">
@@ -121,7 +121,7 @@
           <textarea id="claimIdentifyingDetails" class="form-control" placeholder="Describe specific details only the owner would know..." required></textarea>
         </div>
         <div class="form-actions">
-          <button type="submit" id="claimSubmitBtn" class="btn btn-primary" style="flex: 1;">Submit Claim</button>
+          <button type="submit" id="claimSubmitBtn" class="btn btn-primary" style="flex: 1;">Send Contact Request</button>
         </div>
       </form>
     </div>
