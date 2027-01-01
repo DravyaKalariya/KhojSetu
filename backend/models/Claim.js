@@ -21,10 +21,20 @@ const claimSchema = new mongoose.Schema(
       required: true,
       trim: true
     },
+    purchase_details: {
+      type: String,
+      default: "",
+      trim: true
+    },
+    additional_info: {
+      type: String,
+      default: "",
+      trim: true
+    },
     status: {
       type: String,
-      enum: ["Pending", "Accepted", "Declined", "Ready for Collection", "Completed", "Cancelled", "Approved", "Rejected"],
-      default: "Pending"
+      enum: ["Pending Verification", "Pending", "Accepted", "Rejected", "Declined", "Ready for Collection", "Returned", "Completed", "Cancelled", "Approved"],
+      default: "Pending Verification"
     },
     finder_response: {
       type: String,

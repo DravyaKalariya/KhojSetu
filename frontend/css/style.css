@@ -1365,3 +1365,44 @@ textarea.form-control {
   background-color: var(--status-claimed-bg);
   color: var(--status-claimed-text);
 }
+
+/* Notification Bell & Unread Badge */
+.notif-bell-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
+  transition: background-color var(--transition);
+}
+
+.notif-bell-link:hover,
+.notif-bell-link.active {
+  background: rgba(212, 175, 55, 0.28);
+  color: var(--green-accent);
+}
+
+.notif-badge {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background-color: #dc2626;
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.notif-card.unread {
+  border-left: 4px solid var(--green-accent);
+}

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifications — KhojSetu</title>
+  <script>document.documentElement.setAttribute("data-theme", localStorage.getItem("khojsetu_theme") || "light");</script>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="dashboard.html" class="brand">
+        <img src="assets/logo.png" alt="KhojSetu Logo">
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="lost.html">Lost Items</a></li>
+        <li><a href="found.html">Found Items</a></li>
+        <li><a href="report.html">Report Item</a></li>
+        <li><a href="my-reports.html">My Reports</a></li>
+        <li><a href="my-claims.html">My Item Requests</a></li>
+        <li><a href="help.html">Help</a></li>
+        <li id="adminNavSlot" class="hidden"><a href="admin.html">Admin</a></li>
+        <li><button type="button" id="logoutBtn" class="nav-btn">Logout</button></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="notifications.html" class="notif-bell-link active" aria-label="Notifications">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span id="notifUnreadBadge" class="notif-badge hidden">0</span>
+        </a>
+        <button type="button" id="themeToggleBtn" class="theme-switch" role="switch" aria-checked="false" aria-label="Toggle light and dark theme"><span class="theme-sky-clouds" aria-hidden="true"></span><span class="theme-sky-stars" aria-hidden="true"></span><span class="theme-switch-thumb" aria-hidden="true"><span class="thumb-sun-rays"></span><span class="thumb-moon-craters"></span></span></button>
+        <button type="button" id="hamburgerBtn" class="hamburger" aria-label="Toggle Menu">&#9776;</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Notifications</h1>
+          <p class="section-subtitle">Updates on ownership verification requests, acceptances, and item handovers.</p>
+        </div>
+        <button type="button" id="markAllReadBtn" class="btn btn-outline btn-sm">Mark All as Read</button>
+      </div>
+
+      <section class="reports-list" id="notificationsList">
+        <div class="loading-box">
+          <div class="loading-spinner"></div>
+          <span>Loading notifications...</span>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-content">
+      <span><strong>KhojSetu</strong> — Lost on Campus? Let's Find It.</span>
+      <span>Persistent MongoDB Notifications &bull; Student-to-Student Verification.</span>
+    </div>
+  </footer>
+
+  <button type="button" id="backToTopBtn" class="back-to-top" aria-label="Back to top">&uarr;</button>
+
+  <script src="js/main.js"></script>
+  <script src="js/notifications.js"></script>
+</body>
+</html>

@@ -178,6 +178,10 @@ function openClaimModal(itemId, itemName, finderName, finderPhone) {
   document.getElementById("claimContact").value = currentUser.phone || "";
   document.getElementById("claimOwnershipDesc").value = "";
   document.getElementById("claimIdentifyingDetails").value = "";
+  var pEl = document.getElementById("claimPurchaseDetails");
+  if (pEl) pEl.value = "";
+  var aEl = document.getElementById("claimAdditionalInfo");
+  if (aEl) aEl.value = "";
   modal.classList.remove("hidden");
 }
 
@@ -226,6 +230,10 @@ document.addEventListener("DOMContentLoaded", async function () {
 
       var ownershipDesc = document.getElementById("claimOwnershipDesc").value.trim();
       var identifyingDetails = document.getElementById("claimIdentifyingDetails").value.trim();
+      var purchaseEl = document.getElementById("claimPurchaseDetails");
+      var additionalEl = document.getElementById("claimAdditionalInfo");
+      var purchaseDetails = purchaseEl ? purchaseEl.value.trim() : "";
+      var additionalInfo = additionalEl ? additionalEl.value.trim() : "";
 
       if (!ownershipDesc || !identifyingDetails) {
         showToast("Please provide ownership description and identifying details.", "error");
@@ -242,7 +250,9 @@ document.addEventListener("DOMContentLoaded", async function () {
           body: JSON.stringify({
             item_id: activeClaimItemId,
             ownership_description: ownershipDesc,
-            identifying_details: identifyingDetails
+            identifying_details: identifyingDetails,
+            purchase_details: purchaseDetails,
+            additional_info: additionalInfo
           })
         });
 

@@ -1,25 +1,29 @@
 // ============================================================================
-// controllers/claimController.js - Direct Student-to-Student Contact & Handover
+// controllers/claimController.js - Notification-Based Ownership Verification
 // ============================================================================
 
 const mongoose = require("mongoose");
 const Claim = require("../models/Claim");
 const Item = require("../models/Item");
+const Notification = require("../models/Notification");
 
-// POST /api/claims - Submit a direct contact request to the finder
+// POST /api/claims - Student A submits an ownership verification request
 async function createClaim(req, res) {
   try {
     const itemId = req.body.item_id;
     const ownershipDesc = (req.body.ownership_description || "").trim();
     const identifyingDetails = (req.body.identifying_details || "").trim();
+    const purchaseDetails = (req.body.purchase_details || "").trim();
+    const additionalInfo = (req.body.additional_info || "").trim();
     const studentId = req.session.user.id;
+    const claimantName = req.session.user.name;
 
     if (!mongoose.Types.ObjectId.isValid(itemId)) {
       return res.status(400).json({ error: "Invalid item ID." });
     }
 
     if (!ownershipDesc || !identifyingDetails) {
-      return res.status(400).json({ error: "Ownership description and identifying details are required." });
+      return res.status(400).json({ error: "Ownership explanation and identifying features are required." });
     }
 
     const item = await Item.findById(itemId);
@@ -32,27 +36,34 @@ async function createClaim(req, res) {
     }
 
     if (item.reported_by.toString() === studentId) {
-      return res.status(400).json({ error: "You cannot send a contact request for your own found item." });
+      return res.status(400).json({ error: "You cannot submit an ownership request for your own found item." });
     }
 
     if (item.status === "Returned") {
       return res.status(400).json({ error: "This item has already been returned." });
     }
 
-    // Prevent duplicate requests by the same student
-    const existingClaim = await Claim.findOne({ item_id: itemId, student_id: studentId });
+    // Prevent duplicate active requests for the same student and item
+    const existingClaim = await Claim.findOne({
+      item_id: itemId,
+      student_id: studentId,
+      status: { $in: ["Pending Verification", "Pending", "Accepted", "Ready for Collection"] }
+    });
     if (existingClaim) {
-      return res.status(409).json({ error: "You have already contacted the finder for this item." });
+      return res.status(409).json({ error: "You already have an active ownership request for this item." });
     }
 
-    const combinedDetails =
-      "Ownership: " + ownershipDesc + " | Identifying Marks: " + identifyingDetails;
+    let combinedDetails = "Ownership: " + ownershipDesc + " | Identifying Features: " + identifyingDetails;
+    if (purchaseDetails) combinedDetails += " | Purchase Details: " + purchaseDetails;
+    if (additionalInfo) combinedDetails += " | Additional Info: " + additionalInfo;
 
     const created = await Claim.create({
       item_id: itemId,
       student_id: studentId,
       ownership_details: combinedDetails,
-      status: "Pending"
+      purchase_details: purchaseDetails,
+      additional_info: additionalInfo,
+      status: "Pending Verification"
     });
 
     if (item.status === "Found" || item.status === "Available") {
@@ -60,13 +71,24 @@ async function createClaim(req, res) {
       await item.save();
     }
 
+    // Automatically notify Student B (the finder)
+    await Notification.create({
+      recipient_id: item.reported_by,
+      sender_id: studentId,
+      item_id: item._id,
+      claim_id: created._id,
+      type: "request_submitted",
+      title: "New Ownership Request",
+      message: claimantName + " submitted an ownership verification request for your found item: " + item.item_name + "."
+    });
+
     res.status(201).json({
-      message: "Contact request sent to the finder! Track their response in My Item Requests.",
+      message: "Ownership verification request sent! The finder has been notified.",
       claimId: created._id.toString()
     });
   } catch (error) {
     console.error("Create claim error:", error.message);
-    res.status(500).json({ error: "Failed to send contact request." });
+    res.status(500).json({ error: "Failed to submit ownership request." });
   }
 }
 
@@ -135,7 +157,7 @@ async function getIncomingRequests(req, res) {
       const item = doc.item_id;
       const claimant = doc.student_id;
       const showClaimantPhone =
-        doc.status === "Accepted" || doc.status === "Ready for Collection" || doc.status === "Completed";
+        doc.status === "Accepted" || doc.status === "Ready for Collection" || doc.status === "Returned" || doc.status === "Completed";
 
       return {
         id: doc._id.toString(),
@@ -160,15 +182,16 @@ async function getIncomingRequests(req, res) {
   }
 }
 
-// PATCH /api/claims/:id/respond - Finder responds to a request (Accept, Decline, Ready for Collection, Completed)
+// PATCH /api/claims/:id/respond - Finder verifies ownership & updates status
 async function respondToRequest(req, res) {
   try {
     const claimId = req.params.id;
     const newStatus = req.body.status;
     const finderResponse = (req.body.finder_response || "").trim();
     const finderId = req.session.user.id;
+    const finderName = req.session.user.name;
 
-    const allowedStatuses = ["Accepted", "Declined", "Ready for Collection", "Completed"];
+    const allowedStatuses = ["Accepted", "Rejected", "Ready for Collection", "Returned"];
     if (!mongoose.Types.ObjectId.isValid(claimId) || allowedStatuses.indexOf(newStatus) === -1) {
       return res.status(400).json({ error: "Invalid request ID or status." });
     }
@@ -178,8 +201,9 @@ async function respondToRequest(req, res) {
       return res.status(404).json({ error: "Request or item not found." });
     }
 
+    // Server-side authorization: only the finder of this item can respond
     if (claim.item_id.reported_by.toString() !== finderId) {
-      return res.status(403).json({ error: "Only the finder can respond to this request." });
+      return res.status(403).json({ error: "Only the finder of this item can verify ownership requests." });
     }
 
     claim.status = newStatus;
@@ -188,13 +212,82 @@ async function respondToRequest(req, res) {
     }
     await claim.save();
 
-    // Update item availability status automatically
-    if (newStatus === "Ready for Collection") {
-      claim.item_id.status = "Ready for Collection";
-      await claim.item_id.save();
-    } else if (newStatus === "Completed") {
-      claim.item_id.status = "Returned";
-      await claim.item_id.save();
+    const item = claim.item_id;
+    const collectionNote = item.collection_location
+      ? " Collection Point: " + item.collection_location + "."
+      : "";
+
+    if (newStatus === "Accepted") {
+      await Notification.create({
+        recipient_id: claim.student_id,
+        sender_id: finderId,
+        item_id: item._id,
+        claim_id: claim._id,
+        type: "request_accepted",
+        title: "Ownership Request Accepted",
+        message:
+          finderName +
+          " accepted your ownership request for " +
+          item.item_name +
+          "." +
+          collectionNote +
+          (finderResponse ? " Note: " + finderResponse : "")
+      });
+    } else if (newStatus === "Rejected") {
+      await Notification.create({
+        recipient_id: claim.student_id,
+        sender_id: finderId,
+        item_id: item._id,
+        claim_id: claim._id,
+        type: "request_rejected",
+        title: "Ownership Request Rejected",
+        message:
+          finderName +
+          " rejected your ownership request for " +
+          item.item_name +
+          "." +
+          (finderResponse ? " Reason: " + finderResponse : "")
+      });
+    } else if (newStatus === "Ready for Collection") {
+      item.status = "Ready for Collection";
+      await item.save();
+      await Notification.create({
+        recipient_id: claim.student_id,
+        sender_id: finderId,
+        item_id: item._id,
+        claim_id: claim._id,
+        type: "ready_for_collection",
+        title: "Item Ready for Collection",
+        message:
+          item.item_name +
+          " is Ready for Collection." +
+          collectionNote +
+          (finderResponse ? " Note: " + finderResponse : "")
+      });
+    } else if (newStatus === "Returned") {
+      item.status = "Returned";
+      await item.save();
+      // Notify both claimant and finder that recovery is complete
+      await Notification.insertMany([
+        {
+          recipient_id: claim.student_id,
+          sender_id: finderId,
+          item_id: item._id,
+          claim_id: claim._id,
+          type: "item_returned",
+          title: "Item Recovery Complete",
+          message: item.item_name + " has been marked as Returned. Recovery complete!"
+        },
+        {
+          recipient_id: finderId,
+          sender_id: finderId,
+          item_id: item._id,
+          claim_id: claim._id,
+          type: "item_returned",
+          title: "Item Handover Complete",
+          message: "You marked " + item.item_name + " as Returned. Thank you for helping!"
+        }
+      ]);
     }
 
     res.json({

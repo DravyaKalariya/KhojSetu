@@ -316,17 +316,17 @@ async function loadIncomingFinderRequests() {
         : "";
 
       var actionsHtml = "";
-      if (r.status === "Pending") {
+      if (r.status === "Pending Verification" || r.status === "Pending") {
         actionsHtml =
-          '<button type="button" class="btn btn-primary btn-sm finder-action-btn" data-id="' + r.id + '" data-status="Accepted">Accept Contact</button>' +
-          '<button type="button" class="btn btn-danger btn-sm finder-action-btn" data-id="' + r.id + '" data-status="Declined">Decline Request</button>';
+          '<button type="button" class="btn btn-primary btn-sm finder-action-btn" data-id="' + r.id + '" data-status="Accepted">Accept</button>' +
+          '<button type="button" class="btn btn-danger btn-sm finder-action-btn" data-id="' + r.id + '" data-status="Rejected">Reject</button>';
       } else if (r.status === "Accepted") {
         actionsHtml =
           '<button type="button" class="btn btn-primary btn-sm finder-action-btn" data-id="' + r.id + '" data-status="Ready for Collection">Ready for Collection</button>' +
-          '<button type="button" class="btn btn-outline btn-sm finder-action-btn" data-id="' + r.id + '" data-status="Completed">Mark Returned</button>';
+          '<button type="button" class="btn btn-outline btn-sm finder-action-btn" data-id="' + r.id + '" data-status="Returned">Mark Returned</button>';
       } else if (r.status === "Ready for Collection") {
         actionsHtml =
-          '<button type="button" class="btn btn-primary btn-sm finder-action-btn" data-id="' + r.id + '" data-status="Completed">Mark Returned</button>';
+          '<button type="button" class="btn btn-primary btn-sm finder-action-btn" data-id="' + r.id + '" data-status="Returned">Mark Returned</button>';
       }
 
       row.innerHTML =
@@ -442,4 +442,30 @@ document.addEventListener("DOMContentLoaded", function () {
 
   initDashboardPage();
   initHelpPage();
+
+  // Poll unread notifications every 15 seconds on authenticated pages
+  if (document.getElementById("notifUnreadBadge")) {
+    refreshNotifBadge();
+    setInterval(refreshNotifBadge, 15000);
+  }
 });
+
+function updateNotifBadge(count) {
+  var badge = document.getElementById("notifUnreadBadge");
+  if (!badge) return;
+  if (count > 0) {
+    badge.textContent = count > 99 ? "99+" : String(count);
+    badge.classList.remove("hidden");
+  } else {
+    badge.classList.add("hidden");
+  }
+}
+
+async function refreshNotifBadge() {
+  try {
+    var data = await apiRequest("/api/notifications", { method: "GET" });
+    updateNotifBadge(data.unreadCount || 0);
+  } catch (e) {
+    // Ignore when not logged in
+  }
+}
